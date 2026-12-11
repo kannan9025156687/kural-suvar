@@ -651,7 +651,7 @@ input{font:inherit}
       feedState('<div class="state"><p class="big">இன்னும் யாரும் குரல் போடவில்லை</p><p>முதல் குரலை நீங்களே போடுங்கள்.</p></div>');
       return;
     }
-    feedCount.textContent = posts.length + ' குரல்கள்';
+    feedCount.textContent = posts.length === 1 ? '1 குரல்' : posts.length + ' குரல்கள்';
     feedList.innerHTML = posts.map(function (p, i) {
       return '<article class="post" data-id="' + esc(p.id) + '">' +
         '<div class="avatar b' + ((i % 4) + 1) + '">' + esc((p.name || '?').trim().charAt(0)) + '</div>' +
@@ -705,7 +705,7 @@ input{font:inherit}
     });
     feedList.insertBefore(el, feedList.firstChild);
     var n = feedList.querySelectorAll('.post').length;
-    feedCount.textContent = n + ' குரல்கள்';
+    feedCount.textContent = n === 1 ? '1 குரல்' : n + ' குரல்கள்';
   }
 
   function stopAll() {
