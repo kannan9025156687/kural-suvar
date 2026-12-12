@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#150428">
-<title>குட்டிச் சுவர்</title>
+<title>குட்டிச்சுவர்</title>
 <meta name="description" content="15 வினாடியில் உங்கள் குரலில் ஒரு பதிவு. மற்றவர்களின் குரலையும் கேளுங்கள்.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@800&display=swap" rel="stylesheet">
 <style>
 :root{
   /* WCAG AA pass: every text token below is >= 4.5:1 on the surface it sits on */
@@ -62,18 +65,25 @@ input{font:inherit}
 }
 .mark{
   position:relative; display:inline-block; margin:0 0 16px; padding-bottom:10px;
-  font-family:'KuttiScript',"Noto Sans Tamil",-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:clamp(34px, 13.5vw, 46px); font-weight:400; line-height:1.14;
-  letter-spacing:.005em; white-space:nowrap; color:#ffffff;
-  text-shadow:0 2px 16px rgba(10,0,20,.45);
+  font-family:'Baloo Thambi 2','KuttiScript',"Noto Sans Tamil",-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:clamp(42px, 13.5vw, 48px); font-weight:800; line-height:1.25;
+  letter-spacing:0; white-space:nowrap; color:#ffffff;
 }
-.mark .g{color:#ffd8a8}
+.mark .wm{
+  display:inline-block; color:#ffffff;
+  background:linear-gradient(180deg,#ffffff 0%,#fff4d6 38%,#ffd36b 72%,#f2a93b 100%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(20,0,40,.55)) drop-shadow(0 0 10px rgba(168,85,247,.35));
+}
 .mark .sw{position:absolute; left:1%; bottom:0; width:98%; height:12px; display:block; pointer-events:none}
 .hero h1{margin:0 0 6px; font-size:26px; line-height:1.3; font-weight:800; letter-spacing:-.01em}
+.hero .tagline{margin:12px 0 0; font-size:15px; font-weight:700; color:#ffd8a8}
+.rec-lead{margin:0 0 10px; font-size:14px; font-weight:700; color:var(--ink); text-align:center}
 .hero .sub{margin:0; font-size:14px; color:#fdeaf2; max-width:330px}
 .how{margin:2px 0 0; padding:0; list-style:none; display:grid; gap:4px; max-width:336px}
-.how li{position:relative; padding-left:15px; font-size:13px; line-height:1.42; color:#fdeaf2}
-.how li::before{content:""; position:absolute; left:1px; top:.62em; width:5px; height:5px; border-radius:50%; background:#ffd8a8}
+.how li{position:relative; padding-left:0; font-size:13px; line-height:1.42; color:#fdeaf2}
+.how li::before{content:none; position:absolute; left:1px; top:.62em; width:5px; height:5px; border-radius:50%; background:#ffd8a8}
 .how li b{color:#ffffff; font-weight:700}
 .how li.tap{color:#ffffff; font-weight:600}
 .how li.tap .mi{width:13px; height:13px; margin-right:5px; vertical-align:-2px; color:#ffd8a8}
@@ -412,7 +422,7 @@ input{font:inherit}
   <header class="hero">
     <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="hero-in">
-      <div class="mark" role="img" aria-label="குட்டிச் சுவர்"><span>குட்டிச்</span> <span class="g">சுவர்</span>
+      <div class="mark" role="img" aria-label="குட்டிச்சுவர்"><span class="wm">குட்டிச்சுவர்</span>
         <svg class="sw" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs><linearGradient id="swashGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stop-color="#ffd8a8" stop-opacity="0"/>
@@ -424,12 +434,15 @@ input{font:inherit}
                 stroke="url(#swashGrad)" stroke-width="3" stroke-linecap="round"/>
         </svg>
       </div>
-      <h1>தெருவில் நடப்பது, குரலில்</h1>
+      <h1>உங்க குரல்… ஊருக்குள் ஒரு செய்தி!</h1>
+      <p class="sub">காந்தி மாநகருக்கான குரல் வழி சமூக வலைத்தளம்.</p>
       <ul class="how">
-        <li><b>15 வினாடி</b> - ஒரு குரல், ஒரு செய்தி</li>
-        <li>உங்கள் குரல் <b>உங்கள் Google Drive</b>-ல் சேமிக்கப்படும்</li>
-        <li class="tap"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>Mic-ஐ தட்டிப் பேசுங்கள்</li>
+        <li>🎙️ 30 விநாடிகள் வரை உங்கள் குரலைப் பதிவு செய்யுங்கள்.</li>
+        <li>📢 உங்கள் தேவைகளையும் பிரச்சனைகளையும் பகிருங்கள்.</li>
+        <li>🤝 மற்றவர்களின் குரல் பதில்கள் மூலம் உதவிகளைப் பெறுங்கள்.</li>
+        <li>🛒 பொருள் விற்கவும், சேவை அறிவிக்கவும் இடம் உண்டு.</li>
       </ul>
+      <p class="tagline">பேசுங்க… பகிருங்க… பதில் சொல்லுங்க!</p>
     </div>
   </header>
 
@@ -437,7 +450,7 @@ input{font:inherit}
 
   <section class="rec" id="recCard" aria-live="polite">
     <div class="rec-head">
-      <h2>உங்கள் குரல்</h2>
+      <h2>உங்கள் குரலைப் பதிவு செய்யுங்கள்</h2>
       <span class="rec-badge" id="recBadge">15 வினாடி வரை</span>
     </div>
     <div id="recBody"></div>
@@ -577,18 +590,19 @@ input{font:inherit}
     $('recBadge').textContent = state.replyTo ? 'பதில்' : '15 வினாடி வரை';
     recBody.innerHTML = replyBanner() +
       '<div class="rec-idle">' +
+        '<p class="rec-lead">🎙️ உங்கள் குரல் இங்கே தொடங்கட்டும்!</p>' +
         '<button class="recbtn" id="recBtn" type="button" aria-label="பதிவு செய்யத் தொடங்கு">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
             '<rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/>' +
             '<path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>' +
           '</svg>' +
         '</button>' +
-        '<p class="hint" style="margin-top:14px">Mic button-ஐ தட்டிப் பேசுங்கள்</p>' +
+        '<p class="hint" style="margin-top:14px">என்ன தேவை? என்ன பிரச்சனை? தெளிவாகப் பேசுங்கள்.</p>' +
         '<button class="uploadbtn" id="uploadBtn" type="button">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/>' +
           '</svg>' +
-          '<span>ஃபைல் அப்லோடு</span><small>30 வினாடி வரை</small></button>' +
+          '<span>ஆடியோவைப் பகிருங்கள்</span><small>30 வினாடி வரை</small></button>' +
       '</div>';
     $('recBtn').onclick = startRec;
     $('uploadBtn').onclick = function () { $('filePick').click(); };
