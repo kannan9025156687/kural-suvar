@@ -248,6 +248,15 @@ input{font:inherit}
 .offwait{margin:0; font-size:12px; color:var(--ink3)}
 .act.offer{background:#5b1160; border-color:transparent; color:#fff7f2; font-weight:700}
 
+/* ---------- என்னை தொடர்பு கொள்ளுங்கள் ---------- */
+.contactcount{margin:9px 0 0; font-size:12.5px; font-weight:700; color:#5b1160}
+.contacts{margin:10px 0 0; padding:9px 11px 10px; border-radius:12px; background:#f7f2fb; border:1px solid #e6dcee}
+.contacthead{margin:0 0 5px; font-size:11px; font-weight:800; letter-spacing:.04em; color:#5b1160; text-transform:uppercase}
+.contact{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:5px 0}
+.contact + .contact{border-top:1px solid #ece2f3}
+.cname{font-size:12.5px; font-weight:600; color:var(--ink)}
+.act.contact{background:#8e0f4f; border-color:transparent; color:#fff7f2; font-weight:700}
+
 /* ---------- feed ---------- */
 .feed{padding:22px 14px 0}
 .feed-head{display:flex; align-items:center; gap:8px; margin:0 4px 12px}
@@ -1158,6 +1167,9 @@ input{font:inherit}
         (amHelping(p) ? 'நான் உதவுறேன் ✓' : 'நான் உதவுறேன்') + '</button>' : '') +
       (p.canOffer && !isMine(p.id) ? '<button class="act offer' + (amOffered(p.id) ? ' on' : '') +
         '" data-act="offer" type="button">' + (amOffered(p.id) ? 'நான் வரேன் ✓' : 'நான் வரேன்') + '</button>' : '') +
+      (p.canContact && !isMine(p.id) ? '<button class="act contact' + (amContacted(p.id) ? ' on' : '') +
+        '" data-act="contact" type="button">' +
+        (amContacted(p.id) ? 'தெரிவித்துவிட்டீர்கள் ✓' : 'என்னை தொடர்பு கொள்ளுங்கள்') + '</button>' : '') +
       (isMine(p.id) && tokenFor(p.id) ? '<button class="act done" data-act="resolve" type="button">முடிஞ்சது</button>' : '') +
       '</div>';
   }
@@ -1222,6 +1234,86 @@ input{font:inherit}
             : '<p class="offcount">இன்னும் யாரும் வரேன்னு சொல்லல</p>';
         })
         .catch(function () {});
+    });
+  }
+
+  /* ===== என்னை தொடர்பு கொள்ளுங்கள் (நான் வரேன்-க்கு எதிர் பக்கம்) ===== */
+  function amContacted(id) {
+    try { return (JSON.parse(localStorage.getItem('ks_contacted') || '[]')).indexOf(id) >= 0; }
+    catch (e) { return false; }
+  }
+  function markContacted(id) {
+    try {
+      var a = JSON.parse(localStorage.getItem('ks_contacted') || '[]');
+      if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem('ks_contacted', JSON.stringify(a.slice(-80))); }
+    } catch (e) {}
+  }
+
+  function contactsHTML(p) {
+    if (!p.canContact) return '';
+    var n = Number(p.contacts) || 0;
+    if (!tokenFor(p.id)) {
+      return n ? '<p class="contactcount">' + n + ' பேர் தொடர்பு கொள்ள விரும்பியிருக்காங்க</p>' : '';
+    }
+    if (!n) return '<p class="contactcount">இன்னும் யாரும் தொடர்பு கொள்ள விரும்பல</p>';
+    return '<div class="contacts" data-for="' + esc(p.id) + '">' +
+      '<p class="contacthead">தொடர்பு கொள்ள விரும்பறவங்க</p>' +
+      '<p class="offwait">ஏற்றுகிறது...</p></div>';
+  }
+
+  function contactsListHTML(list) {
+    return '<p class="contacthead">தொடர்பு கொள்ள விரும்பறவங்க</p>' + list.map(function (o) {
+      var ph = fmtPhone(o.phone) || String(o.phone || '');
+      return '<div class="contact"><span class="cname">' + esc(o.name) + ' தொடர்பு கொள்ள விரும்பறார்</span>' +
+        '<a class="callbtn" href="tel:' + esc(ph) + '">' +
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.4 21 3 13.6 3 4.5c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1.1l-2.2 2.2z"/></svg>' +
+          esc(ph) + '</a></div>';
+    }).join('');
+  }
+
+  /* என் post-க்கு மட்டும்: token-உடன் பெயர்/number கேட்கிறோம் */
+  function loadMyContacts(posts) {
+    posts.forEach(function (p) {
+      if (!p.canContact) return;
+      var tok = tokenFor(p.id);
+      if (!tok) return;
+      get('?action=contacts&id=' + encodeURIComponent(p.id) + '&token=' + encodeURIComponent(tok), 15000)
+        .then(function (res) {
+          if (!res || !res.ok) return;
+          var box = feedList.querySelector('.contacts[data-for="' + p.id + '"]');
+          if (!box) return;
+          box.innerHTML = (res.list && res.list.length)
+            ? contactsListHTML(res.list)
+            : '<p class="contactcount">இன்னும் யாரும் தொடர்பு கொள்ள விரும்பல</p>';
+        })
+        .catch(function () {});
+    });
+  }
+
+  function makeContact(p, el) {
+    withContact(function (c) {
+      post({ action: 'contact', id: p.id, name: c.name, phone: c.phone }, 20000).then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+        p.contacts = res.count;
+        markContacted(p.id);
+        var cb = el.querySelector('.act[data-act=contact]');
+        if (cb) { cb.classList.add('on'); cb.textContent = 'தெரிவித்துவிட்டீர்கள் ✓'; }
+        var line = el.querySelector('.contactcount');
+        var txt = res.count + ' பேர் தொடர்பு கொள்ள விரும்பியிருக்காங்க';
+        if (line) line.textContent = txt;
+        else {
+          var main = el.querySelector('.post-main');
+          if (main) {
+            var pp = document.createElement('p');
+            pp.className = 'contactcount';
+            pp.textContent = txt;
+            main.appendChild(pp);
+          }
+        }
+        say('சொல்லிட்டோம் - உங்க number அவங்களுக்கு மட்டும் தெரியும்.');
+      }).catch(function () {
+        say('சொல்ல முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.', true);
+      });
     });
   }
 
@@ -1296,6 +1388,7 @@ input{font:inherit}
         actsHTML(p, false) +
         helpersHTML(p) +
         offersHTML(p) +
+        contactsHTML(p) +
         repliesHTML(p) +
       '</div>' +
     '</article>';
@@ -1409,6 +1502,7 @@ input{font:inherit}
     feedAll = posts || [];
     paintFeed();
     loadMyOffers(feedAll);
+    loadMyContacts(feedAll);
   }
 
   function paintFeed() {
@@ -1481,6 +1575,7 @@ input{font:inherit}
           else if (act === 'help') toggleHelp(p, el, b);
           else if (act === 'resolve') resolvePost(p, el);
           else if (act === 'offer') makeOffer(p, el);
+          else if (act === 'contact') makeContact(p, el);
         };
       });
     });
@@ -1488,7 +1583,7 @@ input{font:inherit}
 
   function prependPost(p) {
     p.replies = p.replies || []; p.helpers = p.helpers || []; p.agree = p.agree || 0;
-    p.here = p.here || 0; p.support = p.support || 0; p.offers = p.offers || 0;
+    p.here = p.here || 0; p.support = p.support || 0; p.offers = p.offers || 0; p.contacts = p.contacts || 0;
     feedAll.unshift(p);
     if (state.filter) { setFilter(''); return; }     // புது குரல் எப்பவும் தெரியணும்
     var empty = feedList.querySelector('.state');
