@@ -1365,7 +1365,7 @@ input{font:inherit}
       return '<div class="reply" data-id="' + esc(r.id) + '">' +
         '<div class="avatar b2">' + esc((r.name || '?').trim().charAt(0)) + '</div>' +
         '<div class="rmain">' +
-          '<div class="rtop"><span class="rname">' + esc(r.name) + '</span><span class="rtime">' + esc(ago(r.ts)) + '</span></div>' +
+          '<div class="rtop"><span class="rname">' + esc(r.name) + '</span>' + sampleTag(r.id) + '<span class="rtime">' + esc(ago(r.ts)) + '</span></div>' +
           '<div class="player">' +
             '<button class="pbtn small" type="button" aria-label="கேள்">' + iconPlay() + '</button>' +
             '<div class="wave">' + bars(16, r.id) + '</div>' +
@@ -1377,7 +1377,7 @@ input{font:inherit}
     }).join('') + '</div>';
   }
 
-  function pillHTML(p) {
+  var SAMPLE_IDS={'KV-261212-VQPA':1,'KV-261212-TSC5':1,'KV-261212-RBEC':1,'KV-261212-MSNW':1,'KV-261212-63XC':1,'RP-261212-X3G6':1};function sampleTag(id){return SAMPLE_IDS[id]?'<span class="tagpill sub">Sample</span>':''}function pillHTML(p) {
     if (p.cat) {
       return '<span class="tagpill" data-cat="' + esc(p.cat) + '">' + esc(p.cat) + '</span>' +
         (p.sub ? '<span class="tagpill sub">' + esc(p.sub) + '</span>' : '');
@@ -1390,7 +1390,7 @@ input{font:inherit}
     return '<article class="post" data-id="' + esc(p.id) + '">' +
       '<div class="avatar b' + ((i % 4) + 1) + '">' + esc((p.name || '?').trim().charAt(0)) + '</div>' +
       '<div class="post-main">' +
-        '<div class="post-top"><span class="name">' + esc(p.name) + '</span>' +
+        '<div class="post-top"><span class="name">' + esc(p.name) + '</span>' + sampleTag(p.id) +
           '<span class="time">' + esc(ago(p.ts)) + '</span></div>' +
         (pillHTML(p) ? '<div class="pills">' + pillHTML(p) + '</div>' : '') +
         (p.caption ? '<p class="caption">' + esc(p.caption) + '</p>' : '') +
