@@ -1900,18 +1900,20 @@ input{font:inherit}
   function isOwner() { return !!ownerToken(); }
 
   function askRowHTML(p) {
-    if (!p.hasLink && !isMine(p.id)) return '';
-    var h = '<div class="askrow" data-for="' + esc(p.id) + '">';
-    if (p.hasLink) {
-      h += '<div class="askbox"><input class="askin" type="text" maxlength="120" placeholder="கமெண்ட் எழுதுங்கள்">' +
+    /* own post: only Add link. someone else's post with a link: the ask box. no link: nothing. */
+    if (isMine(p.id)) {
+      return '<div class="askrow" data-for="' + esc(p.id) + '">' +
+             '<button class="act" data-act="setlink" type="button">🔗 Add link</button></div>';
+    }
+    if (!p.hasLink) return '';
+    return '<div class="askrow" data-for="' + esc(p.id) + '">' +
+           '<div class="askbox"><input class="askin" type="text" maxlength="120" placeholder="கமெண்ட் எழுதுங்கள்">' +
            '<button class="askgo" data-act="ask" type="button" aria-label="அனுப்பு" title="அனுப்பு">' +
            '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>' +
            '</button></div>' +
-           '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button>';
-    }
-    if (isMine(p.id)) h += '<button class="act" data-act="setlink" type="button">🔗 Add link</button>';
-    return h + '</div>';
+           '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button></div>';
   }
+
 
   function commentsHTML(p) {
     var n = Number(p.comments) || 0;
