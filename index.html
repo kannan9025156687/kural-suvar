@@ -389,6 +389,8 @@ input{font:inherit}
 .threadrow .tt span{display:block; font-size:11.5px; color:var(--ink3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .ownbtn{position:fixed; right:14px; bottom:16px; z-index:70; padding:10px 14px; border-radius:999px;
   background:#2b0738; color:#fff4d6; font-weight:700; font-size:13px; box-shadow:0 10px 24px rgba(10,0,20,.4)}
+.keybtn{display:block; margin:10px 14px 16px; padding:9px 0; border-top:1px solid var(--hair); text-align:center}
+.keyout{margin:10px 14px 16px; padding-top:10px; border-top:1px solid var(--hair)}
 .act.share-top{display:none}
 @media (max-width:430px){
   .act.share-act{display:none}
@@ -2050,17 +2052,22 @@ input{font:inherit}
     back.innerHTML = threadHTML('இன்பாக்ஸ்', 'யாரு லிங்க் கேட்டாங்க');
     back.querySelector('.pfoot').style.display = 'none';
     var keyBtn = document.createElement('button');
-    keyBtn.className = 'linkbtn';
+    keyBtn.className = 'linkbtn keybtn';
     keyBtn.type = 'button';
-    keyBtn.style.marginTop = '10px';
     keyBtn.textContent = 'புது key (பழைய லிங்க் செல்லாது)';
-    back.querySelector('.plist').appendChild(keyBtn);
+    back.querySelector('.sheet').appendChild(keyBtn);
+    var armed = 0;
     keyBtn.onclick = function () {
-      if (!window.confirm('புது key உருவாக்கணுமா? இப்போ இருக்கற உரிமையாளர் லிங்க் உடனே செல்லாது.')) return;
+      if (!armed) {
+        armed = setTimeout(function () { armed = 0; keyBtn.textContent = 'புது key (பழைய லிங்க் செல்லாது)'; }, 6000);
+        keyBtn.textContent = 'உறுதிப்படுத்த தட்டுங்கள் - பழைய லிங்க் உடனே செல்லாது';
+        return;
+      }
+      clearTimeout(armed); armed = 0;
       post({ action: 'reissue', token: ownerToken() }, 20000).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'server');
         try { localStorage.setItem('ks.owner', res.token); } catch (e) {}
-        keyBtn.outerHTML = '<p class="cmline">புது key: <b>' + esc(res.token) + '</b><br>' +
+        keyBtn.outerHTML = '<p class="cmline keyout">புது key: <b>' + esc(res.token) + '</b><br>' +
           'இதை ஒருமுறை திறந்தா இந்த ஃபோன் உரிமையாளரா இருக்கும்:<br>' +
           '<span style="word-break:break-all">' + esc(SHARE_BASE + '?owner=' + res.token) + '</span></p>';
         toast('புது key உருவாக்கியாச்சு - பழைய லிங்க் இப்போ செல்லாது.');
