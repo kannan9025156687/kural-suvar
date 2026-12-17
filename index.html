@@ -1900,7 +1900,7 @@ input{font:inherit}
   function isOwner() { return !!ownerToken(); }
 
   function askRowHTML(p) {
-    if (!p.hasLink && !isOwner() && !isMine(p.id)) return '';
+    if (!p.hasLink && !isMine(p.id)) return '';
     var h = '<div class="askrow" data-for="' + esc(p.id) + '">';
     if (p.hasLink) {
       h += '<div class="askbox"><input class="askin" type="text" maxlength="120" placeholder="கமெண்ட் எழுதுங்கள்">' +
@@ -1909,7 +1909,7 @@ input{font:inherit}
            '</button></div>' +
            '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button>';
     }
-    if (isOwner() || isMine(p.id)) h += '<button class="act" data-act="setlink" type="button">🔗 Add link</button>';
+    if (isMine(p.id)) h += '<button class="act" data-act="setlink" type="button">🔗 Add link</button>';
     return h + '</div>';
   }
 
@@ -2048,7 +2048,7 @@ input{font:inherit}
     var inp = back.querySelector('.pfoot .askin');
     inp.placeholder = 'https://...';
     back.querySelector('.pfoot .send').onclick = function () {
-      post({ action: 'setlink', post: p.id, link: (inp.value || '').trim(), token: ownerToken(), dev: devId() }, 20000)
+      post({ action: 'setlink', post: p.id, link: (inp.value || '').trim(), dev: devId(), postToken: tokenFor(p.id) }, 20000)
         .then(function (res) {
           if (!res || !res.ok) throw new Error((res && res.error) || 'server');
           p.hasLink = !!res.hasLink;
