@@ -1907,11 +1907,23 @@ input{font:inherit}
     if (old && old.parentNode) old.parentNode.removeChild(old);
   }
 
+  var LINK_WORDS = ['லிங்க்', 'லின்க்', 'லிங்க', 'link', 'links', 'linku', 'லிங்க்ஸ்'];
+  function isLinkWord(t) {
+    var v = String(t || '').toLowerCase().replace(/[\s.,!?]+/g, ' ').trim();
+    if (!v) return false;
+    for (var i = 0; i < LINK_WORDS.length; i++) {
+      var w = LINK_WORDS[i].toLowerCase();
+      if (v === w || v.indexOf(w) > -1) return true;
+    }
+    return false;
+  }
+
   function askLink(p, el) {
     var row = el.querySelector('.askrow[data-for="' + p.id + '"]');
     var inp = row ? row.querySelector('.askin') : null;
     var txt = inp ? (inp.value || '').trim() : '';
     if (!txt) { toast("லிங்க் வேணும்னா 'லிங்க்' என்று டைப் செய்யுங்கள்."); return; }
+    if (!isLinkWord(txt)) { toast("இந்தக் கட்டத்துல 'லிங்க்' மட்டும் டைப் செய்யுங்கள்."); return; }
     withName(function (name) {
       post({ action: 'ask', post: p.id, dev: devId(), name: name, text: txt }, 20000).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'server');
@@ -2037,6 +2049,23 @@ input{font:inherit}
     back.className = 'panel'; back.id = 'ksPanel';
     back.innerHTML = threadHTML('இன்பாக்ஸ்', 'யாரு லிங்க் கேட்டாங்க');
     back.querySelector('.pfoot').style.display = 'none';
+    var keyBtn = document.createElement('button');
+    keyBtn.className = 'linkbtn';
+    keyBtn.type = 'button';
+    keyBtn.style.marginTop = '10px';
+    keyBtn.textContent = 'புது key (பழைய லிங்க் செல்லாது)';
+    back.querySelector('.plist').appendChild(keyBtn);
+    keyBtn.onclick = function () {
+      if (!window.confirm('புது key உருவாக்கணுமா? இப்போ இருக்கற உரிமையாளர் லிங்க் உடனே செல்லாது.')) return;
+      post({ action: 'reissue', token: ownerToken() }, 20000).then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+        try { localStorage.setItem('ks.owner', res.token); } catch (e) {}
+        keyBtn.outerHTML = '<p class="cmline">புது key: <b>' + esc(res.token) + '</b><br>' +
+          'இதை ஒருமுறை திறந்தா இந்த ஃபோன் உரிமையாளரா இருக்கும்:<br>' +
+          '<span style="word-break:break-all">' + esc(SHARE_BASE + '?owner=' + res.token) + '</span></p>';
+        toast('புது key உருவாக்கியாச்சு - பழைய லிங்க் இப்போ செல்லாது.');
+      }).catch(function (e) { toast((e && e.message) || 'முடியல.'); });
+    };
     document.body.appendChild(back);
     back.querySelector('.x').onclick = closePanel;
     var list = back.querySelector('.plist');
@@ -2223,7 +2252,11 @@ input{font:inherit}
   } catch (e) {}
   try {
     var om = /[?&]owner=([^&]+)/.exec(location.search || '');
-    if (om) { localStorage.setItem('ks.owner', decodeURIComponent(om[1])); toast('நீங்க இந்தச் சுவரின் உரிமையாளர் - inbox திறந்திருக்கு.'); }
+    if (om) {
+      localStorage.setItem('ks.owner', decodeURIComponent(om[1]));
+      try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) {}
+      toast('நீங்க இந்தச் சுவரின் உரிமையாளர் - inbox திறந்திருக்கு.');
+    }
   } catch (e) {}
   renderOwnerBar();
   var firstLoad = loadFeed(true);
