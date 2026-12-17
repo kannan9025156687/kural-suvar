@@ -1037,6 +1037,7 @@ input{font:inherit}
         parent: state.replyTo || '',
         sec: Math.round(state.sec * 10) / 10,
         mime: state.mime,
+        dev: devId(),
         link: state.replyTo ? '' : ((($('fLink') || {}).value || '').trim()),
         b64: b64
       });
@@ -1664,7 +1665,9 @@ input{font:inherit}
       var play = main.querySelector('.player .pbtn');
       if (play) play.onclick = function (e) { e.stopPropagation(); toggle(id, p, el); };
       el.addEventListener('click', function (e) {
-        if (e.target.closest && e.target.closest('.pbtn, .act')) return;
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('.pbtn, .player, .act, .askrow, .askbox, input, textarea, select, button, a, label, .pfoot, .panel')) return;
         toggle(id, p, el);
       });
       Array.prototype.forEach.call(main.querySelectorAll('.reply'), function (rel) {
@@ -1911,7 +1914,7 @@ input{font:inherit}
            '</button></div>' +
            '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button>';
     }
-    if (isOwner()) h += '<button class="act" data-act="setlink" type="button">🔗 லிங்க்</button>';
+    if (isOwner() || isMine(p.id)) h += '<button class="act" data-act="setlink" type="button">🔗 லிங்க்</button>';
     return h + '</div>';
   }
 
@@ -2050,7 +2053,7 @@ input{font:inherit}
     var inp = back.querySelector('.pfoot .askin');
     inp.placeholder = 'https://...';
     back.querySelector('.pfoot .send').onclick = function () {
-      post({ action: 'setlink', post: p.id, link: (inp.value || '').trim(), token: ownerToken() }, 20000)
+      post({ action: 'setlink', post: p.id, link: (inp.value || '').trim(), token: ownerToken(), dev: devId() }, 20000)
         .then(function (res) {
           if (!res || !res.ok) throw new Error((res && res.error) || 'server');
           p.hasLink = !!res.hasLink;
