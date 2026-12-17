@@ -360,6 +360,19 @@ input{font:inherit}
   margin:0 14px 4px; padding:11px 13px; border-radius:12px; font-size:12.5px;
   background:#fbeef2; border:1px solid #f0cfdd; color:#8e0f4f;
 }
+/* ---------- like / share ---------- */
+.act.like .em{filter:grayscale(1) brightness(1.2); opacity:.62}
+.act.like.on .em{filter:none; opacity:1}
+.post.deep{outline:2px solid #ffd36b; outline-offset:3px; animation:deepGlow 2.6s ease-out 1}
+@keyframes deepGlow{
+  0%{box-shadow:0 0 0 0 rgba(255,211,107,.85), 0 10px 24px rgba(24,0,24,.22)}
+  100%{box-shadow:0 0 0 22px rgba(255,211,107,0), 0 10px 24px rgba(24,0,24,.22)}
+}
+.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(10px); z-index:80;
+  max-width:88vw; padding:10px 16px; border-radius:999px; background:#2b0738; color:#fff4d6;
+  font-size:13px; font-weight:600; line-height:1.4; text-align:center; box-shadow:0 12px 26px rgba(10,0,20,.5);
+  opacity:0; transition:opacity .2s ease, transform .2s ease; pointer-events:none}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion: reduce){*{animation:none !important; transition:none !important}}
 
 /* ---------- actions / replies / helpers ---------- */
@@ -490,6 +503,7 @@ input{font:inherit}
 
   /* ===== backend ===== */
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxf4jgsU9PeEk-uzBUvACqwPM2EjwdJGeRCs2nCxFxuBEc5aI0iv3JiC8EiHN0Ez16c5g/exec';
+  var SHARE_BASE = 'https://kannan9025156687.github.io/kural-suvar/';
   var MAX_SEC = 15;
   var MIN_SEC = 1;
 
@@ -1003,12 +1017,12 @@ input{font:inherit}
   function loadFeed(quiet) {
     if (!ready) {
       feedState('<div class="state"><p class="big">சுவர் இன்னும் இணைக்கப்படவில்லை</p><p>Apps Script link வைத்த பிறகு இங்கே குரல்கள் தெரியும்.</p></div>');
-      return;
+      return Promise.resolve();
     }
     var btn = $('refresh');
     if (btn) btn.classList.add('busy');
     if (!quiet && !feedList.children.length) feedState('<div class="state">ஏற்றுகிறது...</div>');
-    get('?action=feed&limit=30')
+    return get('?action=feed&limit=30&dev=' + encodeURIComponent(devId()))
       .then(function (res) {
         if (!res || !res.ok) throw new Error('bad');
         setNet(null);
@@ -1030,6 +1044,17 @@ input{font:inherit}
     try { return (localStorage.getItem('ks.name') || '').trim(); } catch (e) { return ''; }
   }
   function rememberName(n) { try { localStorage.setItem('ks.name', n); } catch (e) {} }
+
+  /* ❤️ ஒரு device = ஒரு heart. இந்த browser-க்கு ஒரு நிரந்தர id (localStorage-ல்). */
+  function devId() {
+    var v = '';
+    try { v = localStorage.getItem('ks.dev') || ''; } catch (e) {}
+    if (!v) {
+      v = 'dev-' + newToken().slice(0, 16);
+      try { localStorage.setItem('ks.dev', v); } catch (e) {}
+    }
+    return v;
+  }
 
   /* இந்த browser-ல் நான் பதிவிட்ட குரல்கள் - "முடிஞ்சது" button அதற்கு மட்டும் */
   function myPosts() {
@@ -1169,6 +1194,18 @@ input{font:inherit}
       '<span class="n">' + reactCount(p, kind) + '</span></button>';
   }
 
+  /* ❤️ ஒரு heart - ஒரு device-க்கு ஒண்ணு; count அதே pill-ல */
+  function likeBtn(p) {
+    var n = Number(p.likes) || 0, on = !!p.liked;
+    return '<button class="act react like' + (on ? ' on' : '') + '" data-act="like" type="button"' +
+      ' aria-label="விருப்பம்" aria-pressed="' + (on ? 'true' : 'false') + '" title="விருப்பம்">' +
+      '<span class="em" aria-hidden="true">\u2764\uFE0F</span><span class="n">' + n + '</span></button>';
+  }
+  /* பகிர் - இந்தக் குரலுக்கான லிங்க் */
+  function shareBtn(p) {
+    return '<button class="act share" data-act="share" type="button" aria-label="பகிர்" title="பகிர்">பகிர்</button>';
+  }
+
   function actsHTML(p, isReply) {
     var reacts = reactBtn(p, 'here') + reactBtn(p, 'support');
     if (isReply) return '<div class="acts">' + reacts + '</div>';
@@ -1185,6 +1222,7 @@ input{font:inherit}
         '" data-act="contact" type="button">' +
         (amContacted(p.id) ? 'தெரிவித்துவிட்டீர்கள் ✓' : 'என்னை தொடர்பு கொள்ளுங்கள்') + '</button>' : '') +
       (isMine(p.id) && tokenFor(p.id) ? '<button class="act done" data-act="resolve" type="button">முடிஞ்சது</button>' : '') +
+      likeBtn(p) + shareBtn(p) +
       '</div>';
   }
 
@@ -1590,6 +1628,8 @@ input{font:inherit}
           else if (act === 'resolve') resolvePost(p, el);
           else if (act === 'offer') makeOffer(p, el);
           else if (act === 'contact') makeContact(p, el);
+          else if (act === 'like') likePost(p, b);
+          else if (act === 'share') sharePost(p);
         };
       });
     });
@@ -1598,6 +1638,7 @@ input{font:inherit}
   function prependPost(p) {
     p.replies = p.replies || []; p.helpers = p.helpers || []; p.agree = p.agree || 0;
     p.here = p.here || 0; p.support = p.support || 0; p.offers = p.offers || 0; p.contacts = p.contacts || 0;
+    p.likes = p.likes || 0; p.liked = !!p.liked;
     feedAll.unshift(p);
     if (state.filter) { setFilter(''); return; }     // புது குரல் எப்பவும் தெரியணும்
     var empty = feedList.querySelector('.state');
@@ -1696,6 +1737,86 @@ input{font:inherit}
         say('சேர்க்க முடியவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.', true);
       }).finally(function () { btn.disabled = false; });
     });
+  }
+
+  /* ===== ❤️ விருப்பம் ===== */
+  function likePost(p, btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    post({ action: 'like', id: p.id, dev: devId() }, 20000).then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+      p.likes = Number(res.likes) || 0;
+      p.liked = !!res.liked;
+      feedCache[p.id] = p;
+      var n = btn.querySelector('.n');
+      if (n) n.textContent = p.likes;
+      btn.classList.toggle('on', p.liked);
+      btn.setAttribute('aria-pressed', p.liked ? 'true' : 'false');
+    }).catch(function () {
+      toast('விருப்பம் சேர்க்க முடியல. மீண்டும் முயற்சி செய்யுங்கள்.');
+    }).finally(function () { btn.disabled = false; });
+  }
+
+  /* ===== பகிர் ===== */
+  function postLink(id) { return SHARE_BASE + '?post=' + encodeURIComponent(id); }
+  function sharePost(p) {
+    var url = postLink(p.id);
+    var title = (p.name ? p.name + ' - ' : '') + 'குட்டிச்சுவர்';
+    if (navigator.share) {
+      navigator.share({ title: title, text: p.caption || '', url: url }).catch(function () {});
+      return;
+    }
+    var copy = (navigator.clipboard && navigator.clipboard.writeText)
+      ? navigator.clipboard.writeText(url)
+      : Promise.reject(new Error('nocopy'));
+    copy.then(function () {
+      toast('லிங்க் copy ஆச்சு - WhatsApp-ல paste பண்ணி அனுப்புங்கள்.');
+    }).catch(function () {
+      window.prompt('இந்த லிங்க்கை copy பண்ணி அனுப்புங்கள்:', url);
+    });
+  }
+
+  /* ===== பகிர்ந்த லிங்க்: அந்தக் குரலைத் திறந்து காட்டு ===== */
+  function focusDeep(el) {
+    if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('deep');
+    setTimeout(function () { el.classList.remove('deep'); }, 2800);
+  }
+  function openDeep(id) {
+    if (!id) return;
+    var el = feedList.querySelector('.post[data-id="' + id + '"]');
+    if (!el && state.filter) { setFilter(''); el = feedList.querySelector('.post[data-id="' + id + '"]'); }
+    if (el) { focusDeep(el); return; }
+    get('?action=post&id=' + encodeURIComponent(id) + '&dev=' + encodeURIComponent(devId()), 20000)
+      .then(function (res) {
+        if (!res || !res.ok || !res.post) {
+          toast('இந்தக் குரல் இப்போ சுவர்ல இல்ல - முடிந்ததா அல்லது காலாவதியானதா இருக்கலாம்.');
+          return;
+        }
+        var p = res.post;
+        p.replies = p.replies || []; p.helpers = p.helpers || []; p.agree = p.agree || 0;
+        p.here = p.here || 0; p.support = p.support || 0; p.offers = p.offers || 0; p.contacts = p.contacts || 0;
+        p.likes = p.likes || 0; p.liked = !!p.liked;
+        feedAll.unshift(p);
+        paintFeed();
+        var e2 = feedList.querySelector('.post[data-id="' + id + '"]');
+        if (e2) focusDeep(e2);
+      })
+      .catch(function () { toast('அந்தக் குரலைத் திறக்க முடியல. சுவரை மீண்டும் ஏற்றிப் பாருங்கள்.'); });
+  }
+
+  var toastTimer = 0;
+  function toast(msg) {
+    var t = document.getElementById('ksToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'ksToast'; t.className = 'toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
   }
 
   /* ===== chorus (பழைய ஆமா குரல் clips இருந்தால் மட்டும்) ===== */
@@ -1852,7 +1973,13 @@ input{font:inherit}
   wireFilters();
   renderIdle();
   if (typeof navigator !== 'undefined' && navigator.onLine === false) setNet('off');
-  loadFeed(true);
+  var deepId = '';
+  try {
+    var dm = /[?&]post=([^&]+)/.exec(location.search || '');
+    if (dm) deepId = decodeURIComponent(dm[1]);
+  } catch (e) {}
+  var firstLoad = loadFeed(true);
+  if (firstLoad && firstLoad.then) firstLoad.then(function () { if (deepId) openDeep(deepId); });
   $('refresh').onclick = function () { loadFeed(false); };
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && state.mode === 'idle') loadFeed(true);
