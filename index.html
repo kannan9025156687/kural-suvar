@@ -371,6 +371,10 @@ input{font:inherit}
   display:grid; place-items:center; border-radius:50%; background:var(--teal); color:#fdf7ee; border:0}
 .askgo svg{width:15px; height:15px}
 .askin::placeholder{color:var(--ink3)}
+.askhint{margin:0 0 2px; font-size:11.5px; color:var(--ink2); line-height:1.35}
+.asksent{display:flex; gap:6px; align-items:flex-start; padding:9px 11px; border-radius:12px;
+  background:#e8f3ee; border:1px solid #cfe5da; font-size:12px; color:#14513a; line-height:1.4}
+.asksent b{font-weight:700}
 .act.send{padding:6px 12px; font-weight:700}
 .cmline{margin:7px 0 0; font-size:12px; color:var(--ink3)}
 .linkbtn{font-size:12px; color:var(--teal2); text-decoration:underline; padding:0}
@@ -1353,6 +1357,20 @@ input{font:inherit}
   }
 
   /* ===== என்னை தொடர்பு கொள்ளுங்கள் (நான் வரேன்-க்கு எதிர் பக்கம்) ===== */
+  function amAsked(id) {
+    try { return (JSON.parse(localStorage.getItem('ks.asked') || '[]')).indexOf(String(id)) >= 0; }
+    catch (e) { return false; }
+  }
+  function rememberAsked(id) {
+    if (!id) return;
+    try {
+      var a = JSON.parse(localStorage.getItem('ks.asked') || '[]');
+      if (a.indexOf(String(id)) < 0) { a.push(String(id)); localStorage.setItem('ks.asked', JSON.stringify(a.slice(-120))); }
+    } catch (e) {}
+  }
+  var ASK_SENT = '<div class="asksent"><span>✓</span><span>லிங்க் உங்க இன்பாக்ஸுக்கு அனுப்பிட்டோம். ' +
+    'கீழ வலது பக்கம் இருக்கிற <b>இன்பாக்ஸ்</b> பட்டனை தட்டி பாருங்க.</span></div>';
+
   function amContacted(id) {
     try { return (JSON.parse(localStorage.getItem('ks_contacted') || '[]')).indexOf(id) >= 0; }
     catch (e) { return false; }
@@ -1906,13 +1924,18 @@ input{font:inherit}
              '<button class="act" data-act="setlink" type="button">🔗 Add link</button></div>';
     }
     if (!p.hasLink) return '';
+    if (amAsked(p.id)) {
+      return '<div class="askrow" data-for="' + esc(p.id) + '">' + ASK_SENT + '</div>';
+    }
     return '<div class="askrow" data-for="' + esc(p.id) + '">' +
+           '<p class="askhint">லிங்க் வேணுமா? \'லிங்க்\' என்று டைப் செய்யுங்கள்</p>' +
            '<div class="askbox"><input class="askin" type="text" maxlength="120" placeholder="கமெண்ட் எழுதுங்கள்">' +
            '<button class="askgo" data-act="ask" type="button" aria-label="அனுப்பு" title="அனுப்பு">' +
            '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>' +
            '</button></div>' +
            '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button></div>';
   }
+
 
 
   function commentsHTML(p) {
@@ -1947,6 +1970,7 @@ input{font:inherit}
   }
 
   function askLink(p, el) {
+    if (amAsked(p.id)) return;
     var row = el.querySelector('.askrow[data-for="' + p.id + '"]');
     var inp = row ? row.querySelector('.askin') : null;
     var txt = inp ? (inp.value || '').trim() : '';
@@ -1957,8 +1981,13 @@ input{font:inherit}
         if (!res || !res.ok) throw new Error((res && res.error) || 'server');
         if (inp) inp.value = '';
         if (res.matched) {
-          toast('லிங்க் தனிப்பட்ட மெசேஜ்-ல அனுப்பிட்டோம்.');
-          showThread(p, res.msgs || [], { dev: devId(), owner: false });
+          rememberAsked(p.id);
+          if (row) {
+            var box = document.createElement('div');
+            box.className = 'askrow'; box.setAttribute('data-for', p.id);
+            box.innerHTML = ASK_SENT;
+            if (row.parentNode) row.parentNode.replaceChild(box, row);
+          }
         } else {
           p.comments = (res.comments || []).length;
           toast("லிங்க் வேணும்னா 'லிங்க்' என்று டைப் செய்யுங்கள்.");
