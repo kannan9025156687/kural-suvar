@@ -363,6 +363,13 @@ input{font:inherit}
 /* ---------- like / share ---------- */
 .act.share{padding:6px 10px}
 .act.share svg{width:15px; height:15px; display:block}
+.share-top{display:none}
+@media (max-width:430px){
+  .share-act{display:none}
+  .share-top{display:inline-flex; align-self:center; padding:5px 7px; margin-left:2px;
+    background:none; border:0; color:var(--ink3)}
+  .share-top svg{width:16px; height:16px}
+}
 .act.like .em{filter:grayscale(1) brightness(1.2); opacity:.62}
 .act.like.on .em{filter:none; opacity:1}
 .post.deep{outline:2px solid #ffd36b; outline-offset:3px; animation:deepGlow 2.6s ease-out 1}
@@ -1204,11 +1211,19 @@ input{font:inherit}
       '<span class="em" aria-hidden="true">\u2764\uFE0F</span><span class="n">' + n + '</span></button>';
   }
   /* பகிர் - இந்தக் குரலுக்கான லிங்க் */
+  function shareIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 15.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>' +
+    '</svg>';
+  }
   function shareBtn(p) {
-    return '<button class="act share" data-act="share" type="button" aria-label="பகிர்" title="பகிர்">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M12 15.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>' +
-      '</svg></button>';
+    return '<button class="act share share-act" data-act="share" type="button" aria-label="பகிர்" title="பகிர்">' +
+      shareIcon() + '</button>';
+  }
+  /* மொபைல் திரையில் action row ஒரே வரியில இருக்க - பகிர் icon post header-ல, நேரத்துக்கு பக்கத்துல */
+  function shareBtnTop(p) {
+    return '<button class="act share share-top" data-act="share" type="button" aria-label="பகிர்" title="பகிர்">' +
+      shareIcon() + '</button>';
   }
 
   function actsHTML(p, isReply) {
@@ -1434,7 +1449,7 @@ input{font:inherit}
       '<div class="avatar b' + ((i % 4) + 1) + '">' + esc((p.name || '?').trim().charAt(0)) + '</div>' +
       '<div class="post-main">' +
         '<div class="post-top"><span class="name">' + esc(p.name) + '</span>' + sampleTag(p.id) +
-          '<span class="time">' + esc(ago(p.ts)) + '</span></div>' +
+          '<span class="time">' + esc(ago(p.ts)) + '</span>' + shareBtnTop(p) + '</div>' +
         (pillHTML(p) ? '<div class="pills">' + pillHTML(p) + '</div>' : '') +
         (p.caption ? '<p class="caption">' + esc(p.caption) + '</p>' : '') +
         '<div class="player">' +
