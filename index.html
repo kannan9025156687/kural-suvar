@@ -363,9 +363,13 @@ input{font:inherit}
 /* ---------- like / share ---------- */
 .act.share{padding:6px 10px}
 .act.share svg{width:15px; height:15px; display:block}
-.askrow{display:flex; gap:6px; align-items:center; margin-top:8px}
-.askin{flex:1 1 auto; min-width:0; padding:7px 11px; border-radius:999px; border:1px solid var(--hair);
-  background:#fdf7f9; font-size:12.5px; color:var(--ink)}
+.askrow{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px}
+.askbox{position:relative; flex:1 1 100%; display:flex; min-width:0}
+.askin{flex:1 1 auto; min-width:0; width:100%; padding:9px 40px 9px 13px; border-radius:999px;
+  border:1px solid var(--hair); background:#fdf7f9; font-size:13px; color:var(--ink)}
+.askgo{position:absolute; right:4px; top:50%; transform:translateY(-50%); width:30px; height:30px;
+  display:grid; place-items:center; border-radius:50%; background:var(--teal); color:#fdf7ee; border:0}
+.askgo svg{width:15px; height:15px}
 .askin::placeholder{color:var(--ink3)}
 .act.send{padding:6px 12px; font-weight:700}
 .cmline{margin:7px 0 0; font-size:12px; color:var(--ink3)}
@@ -698,6 +702,8 @@ input{font:inherit}
           '<input id="fName" type="text" maxlength="40" autocomplete="name" placeholder="எ.கா. கண்ணன்"></div>' +
         '<div class="field"><label for="fCap">ஒரு வரி குறிப்பு (விருப்பம்)</label>' +
           '<input id="fCap" type="text" maxlength="120" placeholder="எ.கா. தண்ணி லாரி இப்போ வருது"></div>' +
+        '<div class="field"><label for="fLink">லிங்க் சேர்க்கவா? (விருப்பம்)</label>' +
+          '<input id="fLink" type="url" maxlength="300" inputmode="url" placeholder="https://..." autocomplete="off"></div>' +
         '<div class="field"><label>பிரிவு (விருப்பம்)</label><div class="tags" id="catRow">' +
           CATS.map(function (c) {
             return '<button type="button" class="tag' + (state.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + '</button>';
@@ -1024,6 +1030,7 @@ input{font:inherit}
         parent: state.replyTo || '',
         sec: Math.round(state.sec * 10) / 10,
         mime: state.mime,
+        link: state.replyTo ? '' : ((($('fLink') || {}).value || '').trim()),
         b64: b64
       });
     }).then(function (res) {
@@ -1268,7 +1275,7 @@ input{font:inherit}
         '" data-act="offer" type="button">' + (amOffered(p.id) ? 'நான் வரேன் ✓' : 'நான் வரேன்') + '</button>' : '') +
       (p.canContact && !isMine(p.id) ? '<button class="act contact' + (amContacted(p.id) ? ' on' : '') +
         '" data-act="contact" type="button">' +
-        (amContacted(p.id) ? 'தெரிவித்துவிட்டீர்கள் ✓' : 'என்னை தொடர்பு கொள்ளுங்கள்') + '</button>' : '') +
+        (amContacted(p.id) ? 'தொடர்பு ✓' : 'என்னை தொடர்பு கொள்ளுங்கள்') + '</button>' : '') +
       (isMine(p.id) && tokenFor(p.id) ? '<button class="act done" data-act="resolve" type="button">முடிஞ்சது</button>' : '') +
       likeBtn(p) + shareBtn(p) +
       '</div>';
@@ -1397,7 +1404,7 @@ input{font:inherit}
         p.contacts = res.count;
         markContacted(p.id);
         var cb = el.querySelector('.act[data-act=contact]');
-        if (cb) { cb.classList.add('on'); cb.textContent = 'தெரிவித்துவிட்டீர்கள் ✓'; }
+        if (cb) { cb.classList.add('on'); cb.textContent = 'தொடர்பு ✓'; }
         var line = el.querySelector('.contactcount');
         var txt = res.count + ' பேர் தொடர்பு கொள்ள விரும்பியிருக்காங்க';
         if (line) line.textContent = txt;
@@ -1666,6 +1673,7 @@ input{font:inherit}
           };
         });
       });
+      wireAskKeys();
       Array.prototype.forEach.call(main.querySelectorAll('.act'), function (b) {
         if (b.closest && b.closest('.reply')) return;   // reply buttons wire below
         var act = b.getAttribute('data-act');
@@ -1890,8 +1898,10 @@ input{font:inherit}
     if (!p.hasLink && !isOwner()) return '';
     var h = '<div class="askrow" data-for="' + esc(p.id) + '">';
     if (p.hasLink) {
-      h += '<input class="askin" type="text" maxlength="120" placeholder="லிங்க் வேணுமா? \'லிங்க்\' என்று டைப் செய்யுங்கள்">' +
-           '<button class="act send" data-act="ask" type="button">அனுப்பு</button>' +
+      h += '<div class="askbox"><input class="askin" type="text" maxlength="120" placeholder="கமெண்ட் எழுதுங்கள்">' +
+           '<button class="askgo" data-act="ask" type="button" aria-label="அனுப்பு" title="அனுப்பு">' +
+           '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>' +
+           '</button></div>' +
            '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button>';
     }
     if (isOwner()) h += '<button class="act" data-act="setlink" type="button">🔗 லிங்க்</button>';
@@ -1918,6 +1928,15 @@ input{font:inherit}
       if (v === w || v.indexOf(w) > -1) return true;
     }
     return false;
+  }
+
+  function wireAskKeys() {
+    Array.prototype.forEach.call(feedList.querySelectorAll('.askrow'), function (row) {
+      var inp = row.querySelector('.askin');
+      if (!inp || inp.getAttribute('data-wired')) return;
+      inp.setAttribute('data-wired', '1');
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = row.querySelector('[data-act=ask]'); if (b) b.click(); } });
+    });
   }
 
   function askLink(p, el) {
