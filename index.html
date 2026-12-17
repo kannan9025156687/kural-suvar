@@ -1937,11 +1937,12 @@ input{font:inherit}
       '<button class="act send" type="button">அனுப்பு</button></div></div>';
   }
 
-  function paintMsgs(list, ms) {
+  function paintMsgs(list, ms, flip) {
     list.innerHTML = ms.length ? ms.map(function (m) {
       var t = esc(m.text).replace(/(https?:\/\/[^\s<]+)/g,
         '<a href="$1" target="_blank" rel="noopener">$1</a>');
-      return '<div class="msg ' + (m.role === 'o' ? 'o' : 'u') + '">' + t +
+      var mine = flip ? (m.role === 'o') : (m.role !== 'o');
+      return '<div class="msg ' + (mine ? 'u' : 'o') + '">' + t +
         '<span class="mt">' + esc(ago(m.ts)) + '</span></div>';
     }).join('') : '<p class="cmline">இன்னும் மெசேஜ் இல்ல.</p>';
     list.scrollTop = list.scrollHeight;
@@ -1955,7 +1956,7 @@ input{font:inherit}
     document.body.appendChild(back);
     back.querySelector('.x').onclick = closePanel;
     var list = back.querySelector('.plist');
-    paintMsgs(list, msgs || []);
+    paintMsgs(list, msgs || [], !!opts.owner);
     var inp = back.querySelector('.pfoot .askin');
     var send = function () {
       var txt = (inp.value || '').trim();
@@ -1965,7 +1966,7 @@ input{font:inherit}
       if (opts.owner) body.token = ownerToken();
       post(body, 20000).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'server');
-        paintMsgs(list, res.msgs || []);
+        paintMsgs(list, res.msgs || [], !!opts.owner);
       }).catch(function (e) { toast((e && e.message) || 'அனுப்ப முடியல.'); });
     };
     back.querySelector('.pfoot .send').onclick = send;
