@@ -363,6 +363,32 @@ input{font:inherit}
 /* ---------- like / share ---------- */
 .act.share{padding:6px 10px}
 .act.share svg{width:15px; height:15px; display:block}
+.askrow{display:flex; gap:6px; align-items:center; margin-top:8px}
+.askin{flex:1 1 auto; min-width:0; padding:7px 11px; border-radius:999px; border:1px solid var(--hair);
+  background:#fdf7f9; font-size:12.5px; color:var(--ink)}
+.askin::placeholder{color:var(--ink3)}
+.act.send{padding:6px 12px; font-weight:700}
+.cmline{margin:7px 0 0; font-size:12px; color:var(--ink3)}
+.linkbtn{font-size:12px; color:var(--teal2); text-decoration:underline; padding:0}
+.panel{position:fixed; inset:0; z-index:90; background:rgba(12,0,20,.55); display:flex; align-items:flex-end; justify-content:center}
+.panel .sheet{width:100%; max-width:520px; max-height:82vh; display:flex; flex-direction:column;
+  background:#fff; border-radius:18px 18px 0 0; box-shadow:0 -10px 30px rgba(10,0,20,.4)}
+.panel .phead{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--hair)}
+.panel .phead h3{margin:0; font-size:14.5px; font-weight:800}
+.panel .phead .x{margin-left:auto; font-size:18px; padding:2px 8px}
+.panel .plist{flex:1 1 auto; overflow:auto; padding:12px 14px; display:grid; gap:8px}
+.msg{max-width:86%; padding:8px 11px; border-radius:14px; font-size:13px; line-height:1.45; word-break:break-word}
+.msg.u{align-self:flex-end; background:var(--teal); color:#fdf7ee; border-bottom-right-radius:4px}
+.msg.o{align-self:flex-start; background:var(--hair2); color:var(--ink); border-bottom-left-radius:4px}
+.msg a{color:inherit; text-decoration:underline}
+.msg .mt{display:block; font-size:10.5px; opacity:.7; margin-top:3px}
+.panel .pfoot{display:flex; gap:6px; padding:10px 12px; border-top:1px solid var(--hair)}
+.threadrow{display:flex; gap:8px; align-items:center; padding:10px 2px; border-bottom:1px solid var(--hair2); font-size:13px}
+.threadrow .tt{flex:1 1 auto; min-width:0}
+.threadrow .tt b{display:block; font-size:13px}
+.threadrow .tt span{display:block; font-size:11.5px; color:var(--ink3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ownbtn{position:fixed; right:14px; bottom:16px; z-index:70; padding:10px 14px; border-radius:999px;
+  background:#2b0738; color:#fff4d6; font-weight:700; font-size:13px; box-shadow:0 10px 24px rgba(10,0,20,.4)}
 .act.share-top{display:none}
 @media (max-width:430px){
   .act.share-act{display:none}
@@ -1458,6 +1484,8 @@ input{font:inherit}
           '<span class="pdur">' + fmt(p.sec) + '</span>' +
         '</div>' +
         actsHTML(p, false) +
+        askRowHTML(p) +
+        commentsHTML(p) +
         helpersHTML(p) +
         offersHTML(p) +
         contactsHTML(p) +
@@ -1650,6 +1678,10 @@ input{font:inherit}
           else if (act === 'contact') makeContact(p, el);
           else if (act === 'like') likePost(p, b);
           else if (act === 'share') sharePost(p);
+          else if (act === 'ask') askLink(p, el);
+          else if (act === 'thread') openThread(p);
+          else if (act === 'showcomments') openComments(p);
+          else if (act === 'setlink') ownerSetLink(p, el);
         };
       });
     });
@@ -1848,6 +1880,187 @@ input{font:inherit}
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
   }
 
+  /* ===== லிங்க் கேள் + தனிப்பட்ட மெசேஜ் (keyword -> DM) ===== */
+  function ownerToken() { try { return localStorage.getItem('ks.owner') || ''; } catch (e) { return ''; } }
+  function isOwner() { return !!ownerToken(); }
+
+  function askRowHTML(p) {
+    if (!p.hasLink && !isOwner()) return '';
+    var h = '<div class="askrow" data-for="' + esc(p.id) + '">';
+    if (p.hasLink) {
+      h += '<input class="askin" type="text" maxlength="120" placeholder="லிங்க் வேணுமா? \'லிங்க்\' என்று டைப் செய்யுங்கள்">' +
+           '<button class="act send" data-act="ask" type="button">அனுப்பு</button>' +
+           '<button class="act" data-act="thread" type="button" aria-label="தனிப்பட்ட மெசேஜ்" title="தனிப்பட்ட மெசேஜ்">🔒</button>';
+    }
+    if (isOwner()) h += '<button class="act" data-act="setlink" type="button">🔗 லிங்க்</button>';
+    return h + '</div>';
+  }
+
+  function commentsHTML(p) {
+    var n = Number(p.comments) || 0;
+    if (!n) return '';
+    return '<p class="cmline"><button class="linkbtn" data-act="showcomments" type="button">💬 ' + n + ' கமென்ட்</button></p>';
+  }
+
+  function closePanel() {
+    var old = document.getElementById('ksPanel');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
+  function askLink(p, el) {
+    var row = el.querySelector('.askrow[data-for="' + p.id + '"]');
+    var inp = row ? row.querySelector('.askin') : null;
+    var txt = inp ? (inp.value || '').trim() : '';
+    if (!txt) { toast("லிங்க் வேணும்னா 'லிங்க்' என்று டைப் செய்யுங்கள்."); return; }
+    withName(function (name) {
+      post({ action: 'ask', post: p.id, dev: devId(), name: name, text: txt }, 20000).then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+        if (inp) inp.value = '';
+        if (res.matched) {
+          toast('லிங்க் தனிப்பட்ட மெசேஜ்-ல அனுப்பிட்டோம்.');
+          showThread(p, res.msgs || [], { dev: devId(), owner: false });
+        } else {
+          p.comments = (res.comments || []).length;
+          toast("லிங்க் வேணும்னா 'லிங்க்' என்று டைப் செய்யுங்கள்.");
+          paintFeed();
+        }
+      }).catch(function (e) { toast((e && e.message) || 'அனுப்ப முடியல.'); });
+    });
+  }
+
+  function threadHTML(title, sub) {
+    return '<div class="sheet"><div class="phead"><h3>' + esc(title) + '</h3>' +
+      '<span style="font-size:11.5px;color:var(--ink3)">' + esc(sub || '') + '</span>' +
+      '<button class="x" type="button" aria-label="மூடு">✕</button></div>' +
+      '<div class="plist"></div>' +
+      '<div class="pfoot"><input class="askin" type="text" maxlength="300" placeholder="மெசேஜ்...">' +
+      '<button class="act send" type="button">அனுப்பு</button></div></div>';
+  }
+
+  function paintMsgs(list, ms) {
+    list.innerHTML = ms.length ? ms.map(function (m) {
+      var t = esc(m.text).replace(/(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      return '<div class="msg ' + (m.role === 'o' ? 'o' : 'u') + '">' + t +
+        '<span class="mt">' + esc(ago(m.ts)) + '</span></div>';
+    }).join('') : '<p class="cmline">இன்னும் மெசேஜ் இல்ல.</p>';
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function showThread(p, msgs, opts) {
+    closePanel();
+    var back = document.createElement('div');
+    back.className = 'panel'; back.id = 'ksPanel';
+    back.innerHTML = threadHTML('தனிப்பட்ட மெசேஜ்', p.name || '');
+    document.body.appendChild(back);
+    back.querySelector('.x').onclick = closePanel;
+    var list = back.querySelector('.plist');
+    paintMsgs(list, msgs || []);
+    var inp = back.querySelector('.pfoot .askin');
+    var send = function () {
+      var txt = (inp.value || '').trim();
+      if (!txt) return;
+      inp.value = '';
+      var body = { action: 'dm', post: p.id, dev: opts.dev, text: txt, role: opts.owner ? 'o' : 'u', name: who() };
+      if (opts.owner) body.token = ownerToken();
+      post(body, 20000).then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+        paintMsgs(list, res.msgs || []);
+      }).catch(function (e) { toast((e && e.message) || 'அனுப்ப முடியல.'); });
+    };
+    back.querySelector('.pfoot .send').onclick = send;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+  }
+
+  function openThread(p) {
+    var dev = devId();
+    get('?action=dm&post=' + encodeURIComponent(p.id) + '&dev=' + encodeURIComponent(dev), 20000)
+      .then(function (res) { showThread(p, (res && res.msgs) || [], { dev: dev, owner: false }); })
+      .catch(function () { toast('திறக்க முடியல.'); });
+  }
+
+  function openComments(p) {
+    get('?action=comments&post=' + encodeURIComponent(p.id), 20000).then(function (res) {
+      closePanel();
+      var back = document.createElement('div');
+      back.className = 'panel'; back.id = 'ksPanel';
+      back.innerHTML = threadHTML('கமென்ட்', p.name || '');
+      back.querySelector('.pfoot').style.display = 'none';
+      document.body.appendChild(back);
+      back.querySelector('.x').onclick = closePanel;
+      var list = back.querySelector('.plist');
+      var cs = (res && res.comments) || [];
+      list.innerHTML = cs.length ? cs.map(function (c) {
+        return '<div class="msg o">' + esc(c.text) +
+          '<span class="mt">' + esc(c.name) + ' · ' + esc(ago(c.ts)) + '</span></div>';
+      }).join('') : '<p class="cmline">இன்னும் கமென்ட் இல்ல.</p>';
+    }).catch(function () { toast('திறக்க முடியல.'); });
+  }
+
+  function ownerSetLink(p, el) {
+    closePanel();
+    var back = document.createElement('div');
+    back.className = 'panel'; back.id = 'ksPanel';
+    back.innerHTML = threadHTML('லிங்க் சேமி', p.name || '');
+    document.body.appendChild(back);
+    back.querySelector('.x').onclick = closePanel;
+    var list = back.querySelector('.plist');
+    list.innerHTML = '<p class="cmline">இந்தக் குரலுக்கு லிங்க் (https://...). காலியா விட்டா லிங்க் நீக்கும்.</p>';
+    var inp = back.querySelector('.pfoot .askin');
+    inp.placeholder = 'https://...';
+    back.querySelector('.pfoot .send').onclick = function () {
+      post({ action: 'setlink', post: p.id, link: (inp.value || '').trim(), token: ownerToken() }, 20000)
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+          p.hasLink = !!res.hasLink;
+          closePanel();
+          toast(res.hasLink ? 'லிங்க் சேமிச்சாச்சு.' : 'லிங்க் நீக்கியாச்சு.');
+          paintFeed();
+        }).catch(function (e) { toast((e && e.message) || 'சேமிக்க முடியல.'); });
+    };
+  }
+
+  function renderOwnerBar() {
+    var old = document.getElementById('ksOwnBtn');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!isOwner()) return;
+    var b = document.createElement('button');
+    b.id = 'ksOwnBtn'; b.className = 'ownbtn'; b.type = 'button'; b.textContent = 'இன்பாக்ஸ்';
+    b.onclick = openInbox;
+    document.body.appendChild(b);
+  }
+
+  function openInbox() {
+    closePanel();
+    var back = document.createElement('div');
+    back.className = 'panel'; back.id = 'ksPanel';
+    back.innerHTML = threadHTML('இன்பாக்ஸ்', 'யாரு லிங்க் கேட்டாங்க');
+    back.querySelector('.pfoot').style.display = 'none';
+    document.body.appendChild(back);
+    back.querySelector('.x').onclick = closePanel;
+    var list = back.querySelector('.plist');
+    list.innerHTML = '<p class="cmline">ஏற்றுகிறது...</p>';
+    get('?action=inbox&token=' + encodeURIComponent(ownerToken()), 20000).then(function (res) {
+      var ts = (res && res.threads) || [];
+      if (!ts.length) { list.innerHTML = '<p class="cmline">இன்னும் யாரும் மெசேஜ் அனுப்பல.</p>'; return; }
+      list.innerHTML = ts.map(function (t, i) {
+        return '<div class="threadrow" data-i="' + i + '"><div class="tt"><b>' +
+          esc(t.name || t.dev.slice(-6)) + '</b><span>' + esc(t.last) + '</span></div>' +
+          '<button class="act send" type="button">திற</button></div>';
+      }).join('');
+      Array.prototype.forEach.call(list.querySelectorAll('.threadrow'), function (rowEl) {
+        var t = ts[Number(rowEl.getAttribute('data-i'))];
+        rowEl.querySelector('button').onclick = function () {
+          get('?action=dm&post=' + encodeURIComponent(t.post) + '&dev=' + encodeURIComponent(t.dev), 20000)
+            .then(function (r) {
+              showThread({ id: t.post, name: t.name || t.dev.slice(-6) }, (r && r.msgs) || [],
+                         { dev: t.dev, owner: true });
+            }).catch(function () { toast('திறக்க முடியல.'); });
+        };
+      });
+    }).catch(function () { list.innerHTML = '<p class="cmline">திறக்க முடியல.</p>'; });
+  }
+
   /* ===== chorus (பழைய ஆமா குரல் clips இருந்தால் மட்டும்) ===== */
   function playChorus(p, btn) {
     var old = btn.innerHTML;
@@ -2007,6 +2220,11 @@ input{font:inherit}
     var dm = /[?&]post=([^&]+)/.exec(location.search || '');
     if (dm) deepId = decodeURIComponent(dm[1]);
   } catch (e) {}
+  try {
+    var om = /[?&]owner=([^&]+)/.exec(location.search || '');
+    if (om) { localStorage.setItem('ks.owner', decodeURIComponent(om[1])); toast('நீங்க இந்தச் சுவரின் உரிமையாளர் - inbox திறந்திருக்கு.'); }
+  } catch (e) {}
+  renderOwnerBar();
   var firstLoad = loadFeed(true);
   if (firstLoad && firstLoad.then) firstLoad.then(function () { if (deepId) openDeep(deepId); });
   $('refresh').onclick = function () { loadFeed(false); };
