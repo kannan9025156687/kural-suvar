@@ -1005,7 +1005,7 @@ input{font:inherit}
   }
 
   function upload(previewAudio) {
-    var nameEl = $('fName'), capEl = $('fCap');
+    var nameEl = $('fName'), capEl = $('fCap'), linkEl = $('fLink');
     var name = (nameEl.value || '').trim();
     if (!name) {
       nameEl.classList.add('bad'); nameEl.focus();
@@ -1038,7 +1038,7 @@ input{font:inherit}
         sec: Math.round(state.sec * 10) / 10,
         mime: state.mime,
         dev: devId(),
-        link: state.replyTo ? '' : ((($('fLink') || {}).value || '').trim()),
+        link: state.replyTo ? '' : ((linkEl && linkEl.value || '').trim()),
         b64: b64
       });
     }).then(function (res) {
