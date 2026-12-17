@@ -1900,7 +1900,7 @@ input{font:inherit}
   function isOwner() { return !!ownerToken(); }
 
   function askRowHTML(p) {
-    if (!p.hasLink && !isOwner()) return '';
+    if (!p.hasLink && !isOwner() && !isMine(p.id)) return '';
     var h = '<div class="askrow" data-for="' + esc(p.id) + '">';
     if (p.hasLink) {
       h += '<div class="askbox"><input class="askin" type="text" maxlength="120" placeholder="கமெண்ட் எழுதுங்கள்">' +
