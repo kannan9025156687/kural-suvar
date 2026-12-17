@@ -1762,18 +1762,27 @@ input{font:inherit}
   function sharePost(p) {
     var url = postLink(p.id);
     var title = (p.name ? p.name + ' - ' : '') + 'குட்டிச்சுவர்';
+    /* share sheet இல்லாதபோது (desktop) லிங்க் copy - WhatsApp-ல paste பண்ணலாம் */
+    var copyLink = function () {
+      var copy = (navigator.clipboard && navigator.clipboard.writeText)
+        ? navigator.clipboard.writeText(url)
+        : Promise.reject(new Error('nocopy'));
+      copy.then(function () {
+        toast('லிங்க் copy ஆச்சு - WhatsApp-ல paste பண்ணி அனுப்புங்கள்.');
+      }).catch(function () {
+        window.prompt('இந்த லிங்க்கை copy பண்ணி அனுப்புங்கள்:', url);
+      });
+    };
     if (navigator.share) {
-      navigator.share({ title: title, text: p.caption || '', url: url }).catch(function () {});
+      navigator.share({ title: title, text: p.caption || '', url: url }).then(function () {
+        /* share sheet-ல அனுப்பிட்டாங்க */
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;   // நிறுத்திட்டாங்க
+        copyLink();
+      });
       return;
     }
-    var copy = (navigator.clipboard && navigator.clipboard.writeText)
-      ? navigator.clipboard.writeText(url)
-      : Promise.reject(new Error('nocopy'));
-    copy.then(function () {
-      toast('லிங்க் copy ஆச்சு - WhatsApp-ல paste பண்ணி அனுப்புங்கள்.');
-    }).catch(function () {
-      window.prompt('இந்த லிங்க்கை copy பண்ணி அனுப்புங்கள்:', url);
-    });
+    copyLink();
   }
 
   /* ===== பகிர்ந்த லிங்க்: அந்தக் குரலைத் திறந்து காட்டு ===== */
