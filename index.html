@@ -361,6 +361,8 @@ input{font:inherit}
   background:#fbeef2; border:1px solid #f0cfdd; color:#8e0f4f;
 }
 /* ---------- like / share ---------- */
+.act.share{padding:6px 10px}
+.act.share svg{width:15px; height:15px; display:block}
 .act.like .em{filter:grayscale(1) brightness(1.2); opacity:.62}
 .act.like.on .em{filter:none; opacity:1}
 .post.deep{outline:2px solid #ffd36b; outline-offset:3px; animation:deepGlow 2.6s ease-out 1}
@@ -1203,7 +1205,10 @@ input{font:inherit}
   }
   /* பகிர் - இந்தக் குரலுக்கான லிங்க் */
   function shareBtn(p) {
-    return '<button class="act share" data-act="share" type="button" aria-label="பகிர்" title="பகிர்">பகிர்</button>';
+    return '<button class="act share" data-act="share" type="button" aria-label="பகிர்" title="பகிர்">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 15.5V3.5"/><path d="M8 7.5l4-4 4 4"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>' +
+      '</svg></button>';
   }
 
   function actsHTML(p, isReply) {
