@@ -1679,7 +1679,7 @@ input{font:inherit}
         });
       });
       wireAskKeys();
-      Array.prototype.forEach.call(main.querySelectorAll('.act'), function (b) {
+      Array.prototype.forEach.call(main.querySelectorAll('.act, .askgo'), function (b) {
         if (b.closest && b.closest('.reply')) return;   // reply buttons wire below
         var act = b.getAttribute('data-act');
         b.onclick = function (e) {
