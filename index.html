@@ -1664,12 +1664,7 @@ input{font:inherit}
       var main = el.querySelector('.post-main');
       var play = main.querySelector('.player .pbtn');
       if (play) play.onclick = function (e) { e.stopPropagation(); toggle(id, p, el); };
-      el.addEventListener('click', function (e) {
-        var t = e.target;
-        if (!t || !t.closest) return;
-        if (t.closest('.pbtn, .player, .act, .askrow, .askbox, input, textarea, select, button, a, label, .pfoot, .panel')) return;
-        toggle(id, p, el);
-      });
+      /* audio is started only by the play button - a tap anywhere else on the card does nothing */
       Array.prototype.forEach.call(main.querySelectorAll('.reply'), function (rel) {
         var rid = rel.getAttribute('data-id');
         var r = (p.replies || []).filter(function (x) { return x.id === rid; })[0];
