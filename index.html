@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#150428">
 <title>குட்டிச்சுவர்</title>
-<meta name="description" content="15 வினாடியில் உங்கள் குரலில் ஒரு பதிவு. மற்றவர்களின் குரலையும் கேளுங்கள்.">
+<meta name="description" content="30 வினாடியில் உங்கள் குரலில் ஒரு பதிவு. மற்றவர்களின் குரலையும் கேளுங்கள்.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,21 +38,32 @@ input{font:inherit}
     linear-gradient(180deg,#150428 0%, #2b0738 15%, #5d0d50 35%, #a4135a 55%, #b02234 72%, #d63a2a 88%, #f4711d 100%);
   background-repeat:no-repeat; background-size:100% 1600px}
 
-/* ---------- hero ---------- */
-.hero{
-  position:relative; overflow:hidden; padding:20px 22px 50px;
-  background:none;
-  color:#ffffff;
+/* ---------- hero: wordmark card ---------- */
+.hero{position:relative; padding:12px 12px 0}
+.hero-card{
+  position:relative; overflow:hidden; border-radius:22px; padding:12px 14px 18px; text-align:center;
+  background:
+    radial-gradient(130% 90% at 50% -18%, rgba(132,44,158,.6) 0%, rgba(132,44,158,0) 62%),
+    linear-gradient(180deg,#330e37 0%, #25082b 58%, #1c0620 100%);
+  border:1.5px solid rgba(255,216,168,.20);
+  box-shadow:0 16px 34px rgba(10,0,16,.5), inset 0 1px 0 rgba(255,255,255,.07);
 }
-.hero .rings{position:absolute; right:-64px; top:-52px; width:260px; height:260px; opacity:.5; pointer-events:none}
-.hero .rings span{
-  position:absolute; inset:0; border-radius:50%; border:1.5px solid rgba(255,216,168,.42);
-  animation:ring 3.6s ease-out infinite;
-}
-.hero .rings span:nth-child(2){animation-delay:1.2s}
-.hero .rings span:nth-child(3){animation-delay:2.4s}
-@keyframes ring{0%{transform:scale(.32); opacity:.85} 70%{opacity:.12} 100%{transform:scale(1); opacity:0}}
-.hero-in{position:relative; z-index:1}
+.hero-card .glow{position:absolute; left:50%; top:-90px; width:300px; height:300px; transform:translateX(-50%);
+  background:radial-gradient(closest-side, rgba(196,96,226,.34), rgba(196,96,226,0)); pointer-events:none}
+/* ---------- the second card: 30 வினாடி instruction ---------- */
+.rec-info{margin:12px 12px 0; padding:18px 16px 16px; border-radius:20px; text-align:center;
+  background:linear-gradient(180deg,#2d0b34 0%, #1c0621 100%);
+  border:1.5px solid rgba(255,216,168,.18); box-shadow:0 12px 26px rgba(10,0,16,.45)}
+.rec-info .big{margin:0; font-size:19px; font-weight:800; line-height:1.6; color:#ffffff}
+.rec-info .uploadbtn{margin:14px 0 0; font-size:12.5px; color:#efdcff; border-color:rgba(255,216,168,.35); background:rgba(255,255,255,.05)}
+.rec-info .uploadbtn small{color:#c9aee0}
+.uploadbtn{display:inline-flex; align-items:center; gap:7px; margin:16px 0 0; padding:9px 15px;
+  border-radius:999px; font-size:13px; font-weight:700; background:transparent; white-space:nowrap;
+  color:var(--ink2); border:1.5px dashed var(--hair)}
+.uploadbtn:active{transform:scale(.97)}
+.uploadbtn svg{width:17px; height:17px}
+.uploadbtn small{font-size:11px; font-weight:600; color:var(--ink3)}
+
 /* ---------- calligraphic wordmark (Kavivanar Tamil, embedded, 19 KB) ---------- */
 @font-face{
   font-family:'KuttiEmoji'; font-style:normal; font-weight:400; font-display:swap;
@@ -63,34 +74,48 @@ input{font:inherit}
   font-family:'KuttiScript'; font-style:normal; font-weight:400; font-display:swap;
   src:url(data:font/woff2;base64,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) format('woff2');
 }
-.mark{
-  position:relative; display:inline-block; margin:0 0 16px; padding-bottom:10px;
+/* ---------- wordmark: built in CSS + inline SVG, no image ---------- */
+.mark{position:relative; display:block; padding:4px 0 0}
+.mark .mic-top{position:relative; z-index:3; display:block; margin:0 auto -16px; width:76px; height:auto;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.mark .wall{
+  position:absolute; left:50%; top:24%; width:min(92%, 312px); height:62%; transform:translateX(-50%) rotate(-1deg);
+  border-radius:12px; z-index:0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.15) 0 2px, transparent 2px 30px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.15) 0 2px, transparent 2px 15px),
+    linear-gradient(150deg,#7f38cf 0%, #5a1c9e 58%, #43127d 100%);
+  border:2.5px solid #24064a;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.15), 0 8px 18px rgba(0,0,0,.4);
+}
+.mark .wall::after{content:""; position:absolute; right:5%; top:-10px; width:24%; height:12px;
+  border-radius:6px 6px 0 0; background:#5a1c9e; border:2.5px solid #24064a; border-bottom:0}
+.wm{position:relative; z-index:2; display:inline-block; white-space:nowrap;
   font-family:'Baloo Thambi 2','KuttiScript',"Noto Sans Tamil",-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:clamp(42px, 13.5vw, 48px); font-weight:800; line-height:1.25;
-  letter-spacing:0; white-space:nowrap; color:#ffffff;
-}
-.mark .wm{
-  display:inline-block; color:#ffffff;
-  background:linear-gradient(180deg,#ffffff 0%,#fff4d6 38%,#ffd36b 72%,#f2a93b 100%);
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 3px rgba(20,0,40,.55)) drop-shadow(0 0 10px rgba(168,85,247,.35));
-}
-.mark .sw{position:absolute; left:1%; bottom:0; width:98%; height:12px; display:block; pointer-events:none}
-.hero h1{margin:0 0 6px; font-size:26px; line-height:1.3; font-weight:800; letter-spacing:-.01em}
-.hero .tagline{margin:12px 0 0; font-size:15px; font-weight:700; color:#ffd8a8}
-.rec-lead{margin:0 0 10px; font-size:14px; font-weight:700; color:var(--ink); text-align:center}
-.hero .sub{margin:0; font-size:14px; color:#fdeaf2; max-width:330px}
-.how{margin:2px 0 0; padding:0; list-style:none; display:grid; gap:4px; max-width:336px}
-.how li{position:relative; padding-left:0; font-size:13px; line-height:1.42; color:#fdeaf2}
-.how li::before{content:none; position:absolute; left:1px; top:.62em; width:5px; height:5px; border-radius:50%; background:#ffd8a8}
-.how li b{color:#ffffff; font-weight:700}
-.how li.tap{color:#ffffff; font-weight:600}
-.how li.tap .mi{width:13px; height:13px; margin-right:5px; vertical-align:-2px; color:#ffd8a8}
+  font-weight:800; font-size:clamp(34px, 12.3vw, 46px); line-height:1.34}
+.wm-b,.wm-f{display:block}
+.wm-b{position:absolute; inset:0; color:#3a0f66; -webkit-text-stroke:11px #3a0f66;
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(255,190,70,.4))}
+.wm-f{position:relative;
+  background:linear-gradient(180deg,#fff3b0 0%,#ffd74f 40%,#ffb31f 74%,#ee8a0c 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+.mark .sw{position:relative; z-index:2; display:block; width:86%; max-width:300px; height:auto; margin:-14px auto 0;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.hero-sub{position:relative; z-index:2; margin:8px 0 0; font-size:11.5px; line-height:1.5; color:#e6d3fb; opacity:.92}
+.hero-pill{position:relative; z-index:2; display:inline-flex; align-items:center; gap:7px; margin:9px auto 0;
+  padding:7px 15px; border-radius:999px; background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,216,168,.22); color:#f7ebff; font-size:12.5px; font-weight:600}
+.hero-pill svg{width:15px; height:15px}
+.hero-card .repbanner{margin:0 0 10px; background:rgba(255,255,255,.1);
+  border-color:rgba(255,216,168,.24); color:#f4e6ff; text-align:left}
+.hero-card .repbanner button{color:#ffd8a8}
+.hero-card .hint{margin:8px 0 0; color:#efdcff; min-height:18px; font-size:12.5px}
+.hero-card .hint.err{color:#ffb3b3}
+
 
 /* ---------- recorder card ---------- */
 .rec{
-  position:relative; z-index:2; margin:-38px 14px 0; padding:20px 18px 18px;
+  position:relative; z-index:2; margin:12px 12px 0; padding:20px 18px 18px;
   background:var(--card); border-radius:20px; box-shadow:var(--shadow);
   border:1px solid rgba(255,255,255,.85);
 }
@@ -100,53 +125,37 @@ input{font:inherit}
 .hint{margin:10px 0 0; font-size:13px; color:var(--ink2); text-align:center; min-height:20px}
 .hint.err{color:var(--coral); font-weight:600}
 
-/* idle / record button */
-.rec-idle{display:flex; flex-direction:column; align-items:center; padding:6px 0 2px}
-.recbtn{
-  position:relative; width:88px; height:88px; border-radius:50%;
-  background:radial-gradient(120% 120% at 30% 20%, #ffc46b 0%, #f4511e 48%, #c62f0e 100%);
-  color:#3a1400; display:grid; place-items:center;
-  box-shadow:0 10px 22px rgba(198,47,14,.34), inset 0 -3px 8px rgba(120,30,0,.20);
-  transition:transform .16s ease, box-shadow .16s ease;
-}
-.recbtn:active{transform:scale(.95)}
-.recbtn svg{width:34px; height:34px}
-.uploadbtn{
-  display:inline-flex; align-items:center; gap:7px; margin:16px 0 0;
-  padding:9px 15px; border-radius:999px; font-size:13px; font-weight:700;
-  background:transparent; color:var(--ink2); border:1.5px dashed var(--hair);
-}
-.uploadbtn:active{transform:scale(.97)}
-.uploadbtn svg{width:17px; height:17px}
-.uploadbtn small{font-size:11px; font-weight:600; color:var(--ink3)}
-.pv-file{margin:0 0 10px; font-size:12px; color:var(--ink3); word-break:break-all}
-.recbtn::after{
-  content:""; position:absolute; inset:-9px; border-radius:50%;
-  border:2px solid rgba(244,81,30,.36); animation:pulse 2.4s ease-out infinite;
-}
-@keyframes pulse{0%{transform:scale(.94); opacity:.9} 70%{opacity:.18} 100%{transform:scale(1.14); opacity:0}}
+/* ---------- record stage inside the hero card ---------- */
+.stage{margin-top:12px}
+.stage-timer{font-size:20px; font-weight:800; color:#ffffff; font-variant-numeric:tabular-nums; letter-spacing:.09em;
+  text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.stage-row{display:flex; align-items:center; justify-content:center; gap:6px; margin-top:4px}
+.stage-wave{display:flex; align-items:center; justify-content:center; gap:3px; height:58px; flex:0 1 76px; min-width:0}
+.stage-wave i{flex:1 1 0; min-width:3px; height:20%; border-radius:3px;
+  background:linear-gradient(180deg,#eec6ff 0%,#b566e4 45%,#7a1fb0 100%);
+  box-shadow:0 0 6px rgba(190,90,230,.35); animation:barPulse 1.9s ease-in-out infinite}
+@keyframes barPulse{50%{transform:scaleY(.55)}}
+.stage.rec-on .stage-wave i{animation:none}
+.stage-btn{position:relative; flex:0 0 auto; width:114px; height:114px; display:grid; place-items:center; border-radius:50%}
+.stage-core{position:relative; width:88px; height:88px; border-radius:50%; display:grid; place-items:center;
+  background:radial-gradient(120% 120% at 34% 24%, #ff9d4f 0%, #f4511e 54%, #cf330d 100%);
+  box-shadow:0 10px 26px rgba(210,50,10,.5), inset 0 -4px 10px rgba(110,25,0,.35), 0 0 30px rgba(255,170,60,.35);
+  color:#210c00; transition:transform .16s ease}
+.stage-core > svg{width:40px; height:40px}
+.stage-core .stop-ico{display:none; width:26px; height:26px; border-radius:7px; background:#2a0a00}
+.stage-btn:active .stage-core{transform:scale(.95)}
+.stage-ring{position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); pointer-events:none}
+.stage-ring circle{fill:none; stroke-width:4; stroke-linecap:round}
+.stage-ring .ring-track{stroke:rgba(255,216,168,.16)}
+.stage-ring .ring-fg{stroke:#ffc44d; transition:stroke-dashoffset .12s linear;
+  filter:drop-shadow(0 0 5px rgba(255,196,80,.9))}
+.stage.rec-on .stage-core{background:radial-gradient(120% 120% at 34% 24%, #ff7c3a 0%, #e63c14 56%, #b52a08 100%);
+  animation:recGlow 1.6s ease-in-out infinite}
+.stage.rec-on .stage-core > svg{display:none}
+.stage.rec-on .stage-core .stop-ico{display:block}
+@keyframes recGlow{50%{box-shadow:0 10px 30px rgba(240,70,20,.62), inset 0 -4px 10px rgba(110,25,0,.35), 0 0 46px rgba(255,120,40,.55)}}
 
-/* recording state */
-.rec-live{display:flex; flex-direction:column; align-items:center}
-.ringwrap{position:relative; width:118px; height:118px; display:grid; place-items:center}
-.ringwrap svg{position:absolute; inset:0; transform:rotate(-90deg)}
-.ringwrap circle{fill:none; stroke-width:7; stroke-linecap:round}
-.ring-bg{stroke:#efe3d0}
-.ring-fg{stroke:var(--coral); transition:stroke-dashoffset .12s linear}
-.stopbtn{
-  width:74px; height:74px; border-radius:50%; background:#fdeaf0; border:2px solid #f6c8d6;
-  display:grid; place-items:center; color:var(--coral);
-}
-.stopbtn:active{transform:scale(.94)}
-.stopbtn .sq{width:22px; height:22px; border-radius:5px; background:var(--coral)}
-.clock{margin-top:10px; font-variant-numeric:tabular-nums; font-size:15px; font-weight:700; color:var(--ink)}
-.clock small{font-weight:500; color:var(--ink3)}
-.levels{display:flex; align-items:flex-end; gap:3px; height:34px; margin-top:10px}
-.levels i{width:4px; height:4px; border-radius:2px; background:var(--teal3); opacity:.55; transition:height .07s linear}
-.live-tag{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--coral); font-weight:700; letter-spacing:.04em}
-.live-tag .blip{width:8px;height:8px;border-radius:50%;background:var(--coral); animation:blip 1s steps(2,end) infinite}
-@keyframes blip{50%{opacity:.15}}
-
+/* preview */
 /* preview */
 .pv-title{margin:0 0 10px; font-size:12px; font-weight:700; color:var(--ink3); letter-spacing:.05em; text-transform:uppercase}
 .pv-player{
@@ -484,42 +493,65 @@ input{font:inherit}
 
   <div class="netbar" id="netBar" hidden></div>
 
-  <header class="hero">
-    <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="hero-in">
-      <div class="mark" role="img" aria-label="குட்டிச்சுவர்"><span class="wm">குட்டிச்சுவர்</span>
-        <svg class="sw" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <header class="hero" id="hero">
+    <div class="hero-card">
+      <span class="glow" aria-hidden="true"></span>
+      <div class="mark" role="img" aria-label="குட்டிச்சுவர்">
+        <svg class="mic-top" viewBox="0 0 120 52" aria-hidden="true" focusable="false">
+          <g stroke="#ffc44d" stroke-width="3" stroke-linecap="round" opacity=".9">
+            <path d="M22 36 33 31"/><path d="M15 25 27 25"/><path d="M25 14 34 20"/>
+            <path d="M98 36 87 31"/><path d="M105 25 93 25"/><path d="M95 14 86 20"/>
+          </g>
+          <rect x="47" y="5" width="26" height="33" rx="13" fill="#bda6ea"/>
+          <rect x="53" y="12" width="14" height="3" rx="1.5" fill="#5c3d94"/>
+          <rect x="53" y="19" width="14" height="3" rx="1.5" fill="#5c3d94"/>
+          <rect x="53" y="26" width="14" height="3" rx="1.5" fill="#5c3d94"/>
+          <path d="M41 29a19 19 0 0 0 38 0" fill="none" stroke="#6b4aa8" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M60 48v-7" stroke="#6b4aa8" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        <span class="wall" aria-hidden="true"></span>
+        <span class="wm"><span class="wm-b" aria-hidden="true">குட்டிச்சுவர்</span><span class="wm-f">குட்டிச்சுவர்</span></span>
+        <svg class="sw" viewBox="0 0 320 26" aria-hidden="true" focusable="false">
           <defs><linearGradient id="swashGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stop-color="#ffd8a8" stop-opacity="0"/>
-            <stop offset=".16" stop-color="#ffd8a8"/>
-            <stop offset=".78" stop-color="#ffc07a"/>
-            <stop offset="1" stop-color="#ffb072" stop-opacity="0"/>
+            <stop offset=".14" stop-color="#ffdd93"/>
+            <stop offset=".6" stop-color="#ffc44d"/>
+            <stop offset=".9" stop-color="#ffb349"/>
+            <stop offset="1" stop-color="#ffb349" stop-opacity="0"/>
           </linearGradient></defs>
-          <path d="M4 9.4 C 40 3, 66 12.4, 100 6.6 S 158 3.4, 183 6.6 C 190 7.3, 194 5.2, 196 2.6" fill="none"
-                stroke="url(#swashGrad)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M10 16C70 9 140 6 206 8c44 1.5 82 0 102-6-10 11-36 17-72 18-70 2-158 5-224 6-8 0-16-3-20-6Z" fill="url(#swashGrad)"/>
         </svg>
       </div>
-      <h1>உங்க குரல்… ஊருக்குள் ஒரு செய்தி!</h1>
-      <p class="sub">காந்தி மாநகருக்கான குரல் வழி சமூக வலைத்தளம்.</p>
-      <ul class="how">
-        <li>🎙️ 15 வினாடிகள் வரை உங்கள் குரலைப் பதிவு செய்யுங்கள்.</li>
-        <li>📢 உங்கள் தேவைகளையும் பிரச்சனைகளையும் பகிருங்கள்.</li>
-        <li>🤝 மற்றவர்களின் குரல் பதில்கள் மூலம் உதவிகளைப் பெறுங்கள்.</li>
-        <li>🛒 பொருள் விற்கவும், சேவை அறிவிக்கவும் இடம் உண்டு.</li>
-      </ul>
-      <p class="tagline">பேசுங்க… பகிருங்க… பதில் சொல்லுங்க!</p>
+      <p class="hero-sub">காந்தி மாநகருக்கான குரல் வழி சமூக வலைத்தளம்</p>
+      <p class="hero-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>
+        </svg>
+        உங்கள் குரலில் செய்யுங்கள்
+      </p>
+      <div id="recStage"></div>
     </div>
   </header>
 
   <input type="file" id="filePick" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.webm,.aac" hidden>
 
-  <section class="rec" id="recCard" aria-live="polite">
+  <section class="rec-info" id="recInfo">
+    <p class="big">30 வினாடி…<br>உங்க குரலை<br>பதிவு செய்யுங்க!</p>
+    <button class="uploadbtn" id="uploadBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/>
+      </svg>
+      <span>ஆடியோவைப் பகிருங்கள்</span></button>
+  </section>
+
+  <section class="rec" id="recCard" aria-live="polite" hidden>
     <div class="rec-head">
       <h2>உங்கள் குரலைப் பதிவு செய்யுங்கள்</h2>
-      <span class="rec-badge" id="recBadge">15 வினாடி வரை</span>
+      <span class="rec-badge" id="recBadge">30 வினாடி வரை</span>
     </div>
     <div id="recBody"></div>
-    <p class="hint" id="hint"></p>
+    <p class="hint" id="hint" data-hint></p>
   </section>
 
   <div id="setupNote" class="setup" hidden>
@@ -556,11 +588,11 @@ input{font:inherit}
   /* ===== backend ===== */
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxf4jgsU9PeEk-uzBUvACqwPM2EjwdJGeRCs2nCxFxuBEc5aI0iv3JiC8EiHN0Ez16c5g/exec';
   var SHARE_BASE = 'https://kannan9025156687.github.io/kural-suvar/';
-  var MAX_SEC = 15;
+  var MAX_SEC = 30;
   var MIN_SEC = 1;
 
   var $ = function (id) { return document.getElementById(id); };
-  var recBody = $('recBody'), hintEl = $('hint'), feedList = $('feedList'), feedCount = $('feedCount');
+  var recBody = $('recBody'), feedList = $('feedList'), feedCount = $('feedCount');
   var sumWrap = $('sumWrap'), sumCard = $('sumCard');
 
   var ready = SCRIPT_URL.indexOf('PASTE_') !== 0;
@@ -592,6 +624,7 @@ input{font:inherit}
     return [];
   }
   var recorder = null, chunks = [], stream = null, audioCtx = null, analyser = null, meterSrc = null, levelData = null, rafId = 0, tickId = 0, startedAt = 0;
+  var micStreams = [], starting = false;   // mic-ஐ பிடிச்சிருக்கற எல்லா stream-ஐயும் இங்கே வச்சிருக்கோம்
   var players = {};   // id -> {audio, url, bars, btn}
   var feedCache = {}; // id -> post (for wiring after prepend)
   var current = null; // currently playing id
@@ -617,8 +650,11 @@ input{font:inherit}
     return dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + String(dt.getFullYear()).slice(2);
   }
   function say(msg, isErr) {
-    hintEl.textContent = msg || '';
-    hintEl.className = 'hint' + (isErr ? ' err' : '');
+    var hs = document.querySelectorAll('[data-hint]');
+    for (var i = 0; i < hs.length; i++) {
+      hs[i].textContent = msg || '';
+      hs[i].className = 'hint' + (isErr ? ' err' : '');
+    }
   }
   function pickMime() {
     var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/mpeg'];
@@ -651,54 +687,80 @@ input{font:inherit}
     if (c) c.onclick = function () { state.replyTo = null; state.replyName = ''; renderIdle(); };
   }
 
+  /* ===== record stage (hero card) ===== */
+  var RING_R = 57, RING_C = 2 * Math.PI * 57;
+  var WAVE_PROFILE = [0.22, 0.34, 0.52, 0.74, 1, 0.74, 0.52, 0.34, 0.22];
+  function mmss(s) {
+    s = Math.max(0, Math.floor(Number(s) || 0));
+    return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function waveBarsHTML() {
+    var out = '';
+    for (var i = 0; i < WAVE_PROFILE.length; i++) {
+      out += '<i style="height:' + Math.round(WAVE_PROFILE[i] * 100) + '%;animation-delay:' + (i * 0.11).toFixed(2) + 's"></i>';
+    }
+    return out;
+  }
+  function stageHTML() {
+    return '<div class="stage" id="stage">' +
+      '<div class="stage-timer" id="stageTimer">00:00</div>' +
+      '<div class="stage-row">' +
+        '<div class="stage-wave" id="waveL" aria-hidden="true">' + waveBarsHTML() + '</div>' +
+        '<button class="stage-btn" id="stageBtn" type="button" aria-label="பதிவு செய்யத் தொடங்கு">' +
+          '<svg class="stage-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+            '<circle class="ring-track" cx="60" cy="60" r="' + RING_R + '"/>' +
+            '<circle class="ring-fg" id="ringFg" cx="60" cy="60" r="' + RING_R + '" stroke-dasharray="' + RING_C.toFixed(1) + '" stroke-dashoffset="0"/>' +
+          '</svg>' +
+          '<span class="stage-core">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/>' +
+              '<path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>' +
+            '</svg>' +
+            '<span class="stop-ico" aria-hidden="true"></span>' +
+          '</span>' +
+        '</button>' +
+        '<div class="stage-wave" id="waveR" aria-hidden="true">' + waveBarsHTML() + '</div>' +
+      '</div>' +
+      '<p class="hint" data-hint></p>' +
+    '</div>';
+  }
+  function showStage(on) {
+    var st = $('recStage'); if (st) st.hidden = !on;
+    var inf = $('recInfo'); if (inf) inf.hidden = !on;
+  }
+
   function renderIdle() {
     state.mode = 'idle';
-    $('recBadge').textContent = state.replyTo ? 'பதில்' : '15 வினாடி வரை';
-    recBody.innerHTML = replyBanner() +
-      '<div class="rec-idle">' +
-        '<p class="rec-lead">🎙️ உங்கள் குரல் இங்கே தொடங்கட்டும்!</p>' +
-        '<button class="recbtn" id="recBtn" type="button" aria-label="பதிவு செய்யத் தொடங்கு">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-            '<rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/>' +
-            '<path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>' +
-          '</svg>' +
-        '</button>' +
-        '<p class="hint" style="margin-top:14px">என்ன தேவை? என்ன பிரச்சனை? தெளிவாகப் பேசுங்கள்.</p>' +
-        '<button class="uploadbtn" id="uploadBtn" type="button">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            '<path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V15"/>' +
-          '</svg>' +
-          '<span>ஆடியோவைப் பகிருங்கள்</span><small>30 வினாடி வரை</small></button>' +
-      '</div>';
-    $('recBtn').onclick = startRec;
-    $('uploadBtn').onclick = function () { $('filePick').click(); };
+    if (tickId) { clearInterval(tickId); tickId = 0; }
+    releaseMic();
+    $('recBadge').textContent = state.replyTo ? 'பதில்' : '30 வினாடி வரை';
+    $('recCard').hidden = true;
+    $('recStage').innerHTML = (state.replyTo ? replyBanner() : '') + stageHTML();
+    showStage(true);
+    var b = $('stageBtn');
+    if (b) b.onclick = startRec;
     wireReplyBanner();
     say('');
   }
 
   function renderLive() {
     state.mode = 'recording';
-    $('recBadge').textContent = 'பதிவாகிறது';
-    var C = 2 * Math.PI * 50;
-    recBody.innerHTML =
-      '<div class="rec-live">' +
-        '<div class="ringwrap">' +
-          '<svg viewBox="0 0 118 118" aria-hidden="true">' +
-            '<circle class="ring-bg" cx="59" cy="59" r="50"/>' +
-            '<circle class="ring-fg" id="ringFg" cx="59" cy="59" r="50" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/>' +
-          '</svg>' +
-          '<button class="stopbtn" id="stopBtn" type="button" aria-label="பதிவை நிறுத்து"><span class="sq"></span></button>' +
-        '</div>' +
-        '<div class="clock" id="clock">0:00 <small>/ 0:15</small></div>' +
-        '<div class="levels" id="levels" aria-hidden="true">' + new Array(14).join('<i></i>') + '<i></i></div>' +
-        '<p class="live-tag" style="margin:10px 0 0"><span class="blip"></span>பேசுங்கள்</p>' +
-      '</div>';
-    $('stopBtn').onclick = function () { stopRec(false); };
+    $('recCard').hidden = true;
+    showStage(true);
+    var st = $('stage');
+    if (st) st.className = 'stage rec-on';
+    var t = $('stageTimer'); if (t) t.textContent = '00:00';
+    var ring = $('ringFg'); if (ring) ring.setAttribute('stroke-dashoffset', '0');
+    var b = $('stageBtn');
+    if (b) { b.setAttribute('aria-label', 'பதிவை நிறுத்து'); b.onclick = function () { stopRec(false); }; }
     say('முடிந்ததும் சிவப்பு button-ஐ தட்டுங்கள்');
   }
 
   function renderPreview() {
     state.mode = 'preview';
+    releaseMic();                       // preview தெரியும் போது mic திறந்தே இருக்கக் கூடாது
+    $('recCard').hidden = false;
+    showStage(false);
     $('recBadge').textContent = 'பதிவு தயார்';
     recBody.innerHTML = replyBanner() +
       '<p class="pv-title">' + (state.replyTo ? 'உங்கள் பதில்' : 'உங்கள் பதிவு') + '</p>' +
@@ -724,7 +786,7 @@ input{font:inherit}
         '<div class="tags subrow" id="subRow" hidden></div></div>' +
       '</div>' +
       '<div class="row">' +
-        '<button class="btn ghost" id="againBtn" type="button">மறுபடியும் பதிவு</button>' +
+        '<button class="btn ghost" id="againBtn" type="button">மீண்டும் பதிவு</button>' +
         '<button class="btn primary" id="postBtn" type="button">சுவரில் பதிவிடு</button>' +
       '</div>';
     var audio = new Audio(state.previewUrl);
@@ -759,9 +821,14 @@ input{font:inherit}
     });
     paintSubRow();
     wireReplyBanner();
-    $('againBtn').onclick = function () { audio.pause(); resetPreview(); renderIdle(); };
+    $('againBtn').onclick = function () {
+      try { audio.pause(); } catch (e) {}
+      releaseMic();                     // மீண்டும் பதிவு - mic முழுசா விடணும்
+      resetPreview();
+      renderIdle();
+    };
     $('postBtn').onclick = function () { upload(audio); };
-    say(state.auto ? '15 வினாடி முடிந்தது. கேட்டுப் பாருங்கள்.' : 'கேட்டுப் பாருங்கள். சரியா இருந்தா பதிவிடுங்கள்.');
+    say(state.auto ? '30 வினாடி முடிந்தது. கேட்டுப் பாருங்கள்.' : 'கேட்டுப் பாருங்கள். சரியா இருந்தா பதிவிடுங்கள்.');
     var nameEl = $('fName');
     try { nameEl.value = localStorage.getItem('ks.name') || ''; } catch (e) {}
     nameEl.focus({ preventScroll: true });
@@ -772,6 +839,8 @@ input{font:inherit}
 
   function renderSending() {
     state.mode = 'sending';
+    $('recCard').hidden = false;
+    showStage(false);
     clearSendTick();
     $('recBadge').textContent = 'பதிவேற்றம்';
     var t0 = Date.now();
@@ -791,6 +860,8 @@ input{font:inherit}
 
   function renderDone(post) {
     state.mode = 'done';
+    $('recCard').hidden = false;
+    showStage(false);
     clearSendTick();
     $('recBadge').textContent = 'சேர்ந்தது';
     recBody.innerHTML =
@@ -858,15 +929,23 @@ input{font:inherit}
   }
 
   function startRec() {
+    if (starting || state.mode === 'recording') return;   // double tap - இரண்டாவது mic stream திறக்கக் கூடாது
     var mime = pickMime();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !mime) {
       say('இந்த browser-ல் குரல் பதிவு ஆதரவு இல்லை. Chrome browser-ல் திறந்து பாருங்கள்.', true);
       return;
     }
+    starting = true;
     say('Mic அனுமதி கேட்கிறது...');
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (s) {
+        if (!starting) {                       // அதுக்குள்ள நிறுத்திட்டோம் / page மாறிடுச்சு
+          try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          return;
+        }
+        starting = false;
         stream = s;
+        micStreams.push(s);                    // எல்லா stream-ஐயும் நினைவுல வைக்கிறோம்
         chunks = [];
         try {
           recorder = new MediaRecorder(s, { mimeType: mime, audioBitsPerSecond: 32000 });
@@ -875,20 +954,30 @@ input{font:inherit}
         }
         recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
         recorder.onstop = finishRec;
-        recorder.start(250);
+        recorder.onerror = function () { releaseMic(); };
+        try {
+          recorder.start(250);
+        } catch (e) {
+          recorder = null;
+          releaseMic();
+          renderMicDenied(false);
+          return;
+        }
         startedAt = Date.now();
         renderLive();
         startMeter(s);
         tickId = setInterval(function () {
           var el = (Date.now() - startedAt) / 1000;
-          var clock = $('clock');
-          if (clock) clock.innerHTML = fmt(el) + ' <small>/ 0:15</small>';
+          var t = $('stageTimer');
+          if (t) t.textContent = mmss(el);
           var ring = $('ringFg');
-          if (ring) ring.setAttribute('stroke-dashoffset', (2 * Math.PI * 50 * Math.min(1, el / MAX_SEC)).toFixed(1));
+          if (ring) ring.setAttribute('stroke-dashoffset', (RING_C * Math.min(1, el / MAX_SEC)).toFixed(1));
           if (el >= MAX_SEC) stopRec(true);
         }, 100);
       })
       .catch(function (err) {
+        starting = false;
+        releaseMic();                          // start தோல்வி - mic திறந்தே இருக்கக் கூடாது
         var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
         renderMicDenied(denied);
       });
@@ -896,6 +985,7 @@ input{font:inherit}
 
   function renderMicDenied(denied) {
     state.mode = 'idle';
+    $('recCard').hidden = false;
     $('recBadge').textContent = 'Mic';
     recBody.innerHTML =
       '<div class="micfix">' +
@@ -915,8 +1005,11 @@ input{font:inherit}
 
   function startMeter(s) {
     try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') {
+        var rp = audioCtx.resume();
+        if (rp && rp.catch) rp.catch(function () {});
+      }
       var src = audioCtx.createMediaStreamSource(s);
       meterSrc = src;                       // reference ரக்ஷிக்க வேண்டும், இல்லையேல் GC ஆகும்
       analyser = audioCtx.createAnalyser();
@@ -925,19 +1018,21 @@ input{font:inherit}
       src.connect(analyser);
       levelData = new Uint8Array(analyser.frequencyBinCount);
       var draw = function () {
-        var box = $('levels');
-        if (!box) return;
+        var L = document.querySelectorAll('#waveL i');
+        var R = document.querySelectorAll('#waveR i');
+        if (!L.length || !R.length) { rafId = 0; return; }
         analyser.getByteTimeDomainData(levelData);
         var sum = 0;
         for (var i = 0; i < levelData.length; i++) { var v = (levelData[i] - 128) / 128; sum += v * v; }
         var rms = Math.sqrt(sum / levelData.length);
-        var kids = box.children;
         var base = Math.min(1, Math.pow(rms * 16, 0.65));
-        for (var j = 0; j < kids.length; j++) {
-          var wobble = 0.4 + 0.6 * Math.abs(Math.sin((Date.now() / 190) + j * 0.9));
-          var h = 4 + base * wobble * 30;
-          kids[j].style.height = h.toFixed(1) + 'px';
-          kids[j].style.opacity = (0.5 + base * 0.5).toFixed(2);
+        var now = Date.now();
+        for (var j = 0; j < L.length; j++) {
+          var pat = WAVE_PROFILE[j] || 0.5;
+          var wobble = 0.55 + 0.45 * Math.abs(Math.sin((now / 170) + j * 0.7));
+          var h = 4 + base * wobble * pat * 50;
+          L[j].style.height = h.toFixed(1) + 'px';
+          R[R.length - 1 - j].style.height = h.toFixed(1) + 'px';
         }
         rafId = requestAnimationFrame(draw);
       };
@@ -945,25 +1040,59 @@ input{font:inherit}
     } catch (e) {}
   }
 
-  function stopMeter() {
-    cancelAnimationFrame(rafId); rafId = 0;
+  function closeMeter() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     if (meterSrc) { try { meterSrc.disconnect(); } catch (e) {} meterSrc = null; }
-    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-    analyser = null; levelData = null;
+    if (analyser) { try { analyser.disconnect(); } catch (e) {} analyser = null; }
+    levelData = null;
+    if (audioCtx) {
+      try {
+        if (audioCtx.state !== 'closed') {
+          var pr = audioCtx.close();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+      } catch (e) {}
+      audioCtx = null;
+    }
+  }
+
+  /* mic-ஐ முழுசா விடுறோம்: எல்லா track-ம் stop, audio context-ம் close */
+  function releaseMic() {
+    for (var i = 0; i < micStreams.length; i++) {
+      try {
+        micStreams[i].getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+      } catch (e) {}
+    }
+    micStreams = [];
+    stream = null;
+    closeMeter();
+  }
+
+  /* page-ஐ விட்டு வெளியேறினா (app மாறினா, tab மூடினா) - recording-ஐ நிறுத்தி mic-ஐ விடு */
+  function hardStop() {
+    if (tickId) { clearInterval(tickId); tickId = 0; }
+    starting = false;
+    var rec = recorder;
+    if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} }
+    releaseMic();
   }
 
   function stopRec(auto) {
-    if (!recorder || recorder.state === 'inactive') return;
-    clearInterval(tickId); tickId = 0;
-    state.sec = Math.min(MAX_SEC, (Date.now() - startedAt) / 1000);
-    state.auto = !!auto;
-    try { recorder.stop(); } catch (e) {}
-    stopMeter();
-    if (auto) say('15 வினாடி முடிந்தது.');
+    if (tickId) { clearInterval(tickId); tickId = 0; }
+    var rec = recorder;
+    if (rec && rec.state !== 'inactive') {
+      state.sec = Math.min(MAX_SEC, (Date.now() - startedAt) / 1000);
+      state.auto = !!auto;
+      try { rec.stop(); } catch (e) {}
+    }
+    /* recorder ஏற்கனவே inactive ஆனாலும் mic-ஐ விட வேண்டும் - இதுதான் mic திறந்தே இருக்க bug-ன் மூலம் */
+    releaseMic();
+    if (auto) say('30 வினாடி முடிந்தது.');
   }
 
   function finishRec() {
-    var type = (recorder && recorder.mimeType) || chunks[0] && chunks[0].type || 'audio/webm';
+    releaseMic();                          // recorder தானா நின்னாலும் mic விடணும்
+    var type = (recorder && recorder.mimeType) || (chunks[0] && chunks[0].type) || 'audio/webm';
     var sec = state.sec;
     var blob = new Blob(chunks, { type: type });
     recorder = null;
@@ -1654,7 +1783,7 @@ input{font:inherit}
     if (!posts.length) {
       feedCount.textContent = '';
       feedState('<div class="state"><p class="big">இன்னும் யாரும் குரல் போடவில்லை</p>' +
-        '<p>நீங்கதான் முதல் குரல் போடணும் - 15 வினாடி போதும்.</p>' +
+        '<p>நீங்கதான் முதல் குரல் போடணும் - 30 வினாடி போதும்.</p>' +
         '<button class="btn primary" id="firstPost" type="button">Mic-ஐ தட்டிப் பேசுங்கள்</button></div>');
       var fp = $('firstPost');
       if (fp) fp.onclick = function () {
@@ -1797,7 +1926,7 @@ input{font:inherit}
     renderIdle();
     var card = document.getElementById('recCard');
     if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    say('"' + p.name + '" குரலுக்கு 15 வினாடி பதில் பதிவிடுங்கள்.');
+    say('"' + p.name + '" குரலுக்கு 30 வினாடி பதில் பதிவிடுங்கள்.');
   }
 
   /* ===== 🙋 நானும் இருக்கேன் / 🤝 ஆதரவு ===== */
@@ -2302,6 +2431,7 @@ input{font:inherit}
     pickAudioFile(f);
   };
   wireFilters();
+  $('uploadBtn').onclick = function () { $('filePick').click(); };
   renderIdle();
   if (typeof navigator !== 'undefined' && navigator.onLine === false) setNet('off');
   var deepId = '';
@@ -2322,9 +2452,15 @@ input{font:inherit}
   if (firstLoad && firstLoad.then) firstLoad.then(function () { if (deepId) openDeep(deepId); });
   $('refresh').onclick = function () { loadFeed(false); };
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && state.mode === 'idle') loadFeed(true);
+    if (document.hidden) {
+      if (state.mode === 'recording') hardStop();   // page-ஐ விட்டு வெளியேறினா mic-ஐ விடணும்
+    } else if (state.mode === 'idle') {
+      loadFeed(true);
+    }
   });
+  window.addEventListener('pagehide', hardStop);
+  window.addEventListener('beforeunload', hardStop);
 })();
 </script>
 </body>
-  </html>
+</html>
