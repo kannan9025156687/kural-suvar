@@ -720,6 +720,7 @@ input{font:inherit}
             return '<button type="button" class="tag' + (state.cat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + '</button>';
           }).join('') +
         '</div>' +
+        '<label id="subLabel" hidden>இது எந்த வகை? ஒன்றைத் தேர்ந்தெடுங்கள்</label>' +
         '<div class="tags subrow" id="subRow" hidden></div></div>' +
       '</div>' +
       '<div class="row">' +
@@ -1018,12 +1019,6 @@ input{font:inherit}
     }
     nameEl.classList.remove('bad');
     try { localStorage.setItem('ks.name', name); } catch (e) {}
-    if (!state.replyTo && subsFor(state.cat).length && !state.sub) {
-      say('கீழ் வகையையும் தேர்ந்தெடுங்கள்.', true);
-      var sr = document.getElementById('subRow');
-      if (sr && sr.scrollIntoView) sr.scrollIntoView({ block: 'center' });
-      return;
-    }
     if (!ready) { say('Backend இணைக்கப்படவில்லை. Apps Script link வைத்த பிறகு பதிவிடலாம்.', true); return; }
     if (previewAudio) previewAudio.pause();
     renderSending();
@@ -1585,6 +1580,8 @@ input{font:inherit}
     if (!subRow) return;
     var subs = subsFor(state.cat);
     subRow.hidden = !subs.length;
+    var subLabel = document.getElementById('subLabel');
+    if (subLabel) subLabel.hidden = !subs.length;
     subRow.innerHTML = subs.map(function (v) {
       return '<button type="button" class="tag' + (state.sub === v ? ' on' : '') +
         '" data-sub="' + esc(v) + '">' + esc(v) + '</button>';
