@@ -1271,6 +1271,18 @@ input{font:inherit}
     try { localStorage.setItem('ks.tokens', JSON.stringify(t)); } catch (e) {}
   }
 
+  /* தனிப்பட்ட மெசேஜ் thread-க்கு ஒரு key - server முதல் மெசேஜ்ல கொடுக்கும்,
+     இந்த browser-ல மட்டும் சேமிக்கும். அந்த key இல்லாம வேற யாரும் thread-ஐ திறக்க முடியாது. */
+  function threadMap() {
+    try { return JSON.parse(localStorage.getItem('ks.tk') || '{}'); } catch (e) { return {}; }
+  }
+  function threadKeyFor(id) { return threadMap()[String(id)] || ''; }
+  function rememberThreadKey(id, tk) {
+    if (!id || !tk) return;
+    var m = threadMap(); m[String(id)] = String(tk);
+    try { localStorage.setItem('ks.tk', JSON.stringify(m)); } catch (e) {}
+  }
+
   function myPhone() { try { return localStorage.getItem('ks.phone') || ''; } catch (e) { return ''; } }
 
   function normalisePhone(v) {
@@ -2103,8 +2115,9 @@ input{font:inherit}
     if (!txt) { toast("லிங்க் வேணும்னா 'லிங்க்' என்று டைப் செய்யுங்கள்."); return; }
     if (!isLinkWord(txt)) { toast("இந்தக் கட்டத்துல 'லிங்க்' மட்டும் டைப் செய்யுங்கள்."); return; }
     withName(function (name) {
-      post({ action: 'ask', post: p.id, dev: devId(), name: name, text: txt }, 20000).then(function (res) {
+      post({ action: 'ask', post: p.id, dev: devId(), name: name, text: txt, tk: threadKeyFor(p.id) }, 20000).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+        if (res.tk) rememberThreadKey(p.id, res.tk);
         if (inp) inp.value = '';
         if (res.matched) {
           rememberAsked(p.id);
@@ -2158,9 +2171,10 @@ input{font:inherit}
       if (!txt) return;
       inp.value = '';
       var body = { action: 'dm', post: p.id, dev: opts.dev, text: txt, role: opts.owner ? 'o' : 'u', name: who() };
-      if (opts.owner) body.token = ownerToken();
+      if (opts.owner) body.token = ownerToken(); else body.tk = threadKeyFor(p.id);
       post(body, 20000).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'server');
+        if (res.tk) rememberThreadKey(p.id, res.tk);
         paintMsgs(list, res.msgs || [], !!opts.owner);
       }).catch(function (e) { toast((e && e.message) || 'அனுப்ப முடியல.'); });
     };
@@ -2170,8 +2184,13 @@ input{font:inherit}
 
   function openThread(p) {
     var dev = devId();
-    get('?action=dm&post=' + encodeURIComponent(p.id) + '&dev=' + encodeURIComponent(dev), 20000)
-      .then(function (res) { showThread(p, (res && res.msgs) || [], { dev: dev, owner: false }); })
+    get('?action=dm&post=' + encodeURIComponent(p.id) + '&dev=' + encodeURIComponent(dev) +
+        '&tk=' + encodeURIComponent(threadKeyFor(p.id)), 20000)
+      .then(function (res) {
+        if (!res || !res.ok) { toast((res && res.error) || 'திறக்க முடியல.'); return; }
+        if (res.tk) rememberThreadKey(p.id, res.tk);
+        showThread(p, res.msgs || [], { dev: dev, owner: false });
+      })
       .catch(function () { toast('திறக்க முடியல.'); });
   }
 
@@ -2269,9 +2288,11 @@ input{font:inherit}
       Array.prototype.forEach.call(list.querySelectorAll('.threadrow'), function (rowEl) {
         var t = ts[Number(rowEl.getAttribute('data-i'))];
         rowEl.querySelector('button').onclick = function () {
-          get('?action=dm&post=' + encodeURIComponent(t.post) + '&dev=' + encodeURIComponent(t.dev), 20000)
+          get('?action=dm&post=' + encodeURIComponent(t.post) + '&dev=' + encodeURIComponent(t.dev) +
+              '&token=' + encodeURIComponent(ownerToken()), 20000)
             .then(function (r) {
-              showThread({ id: t.post, name: t.name || t.dev.slice(-6) }, (r && r.msgs) || [],
+              if (!r || !r.ok) { toast((r && r.error) || 'திறக்க முடியல.'); return; }
+              showThread({ id: t.post, name: t.name || t.dev.slice(-6) }, r.msgs || [],
                          { dev: t.dev, owner: true });
             }).catch(function () { toast('திறக்க முடியல.'); });
         };
